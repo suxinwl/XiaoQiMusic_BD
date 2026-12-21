@@ -52,7 +52,7 @@ class DownloadService {
       throw const DownloadException('播放地址无效，无法下载');
     }
     final directory = await _downloadDirectory();
-    final targetDirectory = Directory('${directory.path}/oo music');
+    final targetDirectory = Directory('${directory.path}/XiaoQiMusic');
     await targetDirectory.create(recursive: true);
 
     final extension = _extensionFor(quality, uri);

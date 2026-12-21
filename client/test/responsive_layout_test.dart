@@ -5,20 +5,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/platform/app_platform.dart';
-import 'package:oo_music/player/playback_engine.dart';
-import 'package:oo_music/screens/home_page.dart';
-import 'package:oo_music/storage/local_library_store.dart';
-import 'package:oo_music/theme/app_theme.dart';
-import 'package:oo_music/widgets/library_sidebar.dart';
-import 'package:oo_music/widgets/lyrics_panel.dart';
-import 'package:oo_music/widgets/player_bar.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/platform/app_platform.dart';
+import 'package:xiaoqi_music/player/playback_engine.dart';
+import 'package:xiaoqi_music/screens/home_page.dart';
+import 'package:xiaoqi_music/storage/local_library_store.dart';
+import 'package:xiaoqi_music/theme/app_theme.dart';
+import 'package:xiaoqi_music/widgets/library_sidebar.dart';
+import 'package:xiaoqi_music/widgets/lyrics_panel.dart';
+import 'package:xiaoqi_music/widgets/player_bar.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const volumeChannel = MethodChannel('oo_music/system_volume');
-  const permissionsChannel = MethodChannel('oo_music/android_permissions');
+  const volumeChannel = MethodChannel('xiaoqi_music/system_volume');
+  const permissionsChannel = MethodChannel('xiaoqi_music/android_permissions');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 

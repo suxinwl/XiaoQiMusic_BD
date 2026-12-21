@@ -4,9 +4,9 @@ import 'package:audio_service/audio_service.dart' as service;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/player/android_playback_engine.dart';
-import 'package:oo_music/player/playback_engine.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/player/android_playback_engine.dart';
+import 'package:xiaoqi_music/player/playback_engine.dart';
 
 void main() {
   setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.android);

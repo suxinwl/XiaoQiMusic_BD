@@ -32,7 +32,7 @@ final class PipLyricsManager: NSObject,
   private let frameSize = CGSize(width: 640, height: 200)
 
   func attach(messenger: FlutterBinaryMessenger) {
-    let ch = FlutterMethodChannel(name: "oo_music/desktop_lyrics", binaryMessenger: messenger)
+    let ch = FlutterMethodChannel(name: "xiaoqi_music/desktop_lyrics", binaryMessenger: messenger)
     self.channel = ch
     ch.setMethodCallHandler { [weak self] call, result in
       guard let self else {

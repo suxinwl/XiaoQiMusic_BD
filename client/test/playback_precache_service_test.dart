@@ -3,14 +3,14 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/lyric.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/playback.dart';
-import 'package:oo_music/models/playlist.dart';
-import 'package:oo_music/models/song.dart';
-import 'package:oo_music/player/play_queue.dart';
-import 'package:oo_music/services/playback_precache_service.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/lyric.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/playback.dart';
+import 'package:xiaoqi_music/models/playlist.dart';
+import 'package:xiaoqi_music/models/song.dart';
+import 'package:xiaoqi_music/player/play_queue.dart';
+import 'package:xiaoqi_music/services/playback_precache_service.dart';
 
 Song _song(int id, {String name = ''}) => Song(
   id: id,

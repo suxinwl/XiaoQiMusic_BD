@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 /// Storage Access Framework needs no broad storage or "all files" permission.
 class DownloadFileExport {
   const DownloadFileExport({
-    this.channel = const MethodChannel('oo_music/file_export'),
+    this.channel = const MethodChannel('xiaoqi_music/file_export'),
   });
 
   final MethodChannel channel;

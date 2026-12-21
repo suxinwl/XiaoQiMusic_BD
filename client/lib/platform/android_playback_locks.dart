@@ -9,7 +9,7 @@ class AndroidPlaybackLocks {
   AndroidPlaybackLocks._();
 
   static const MethodChannel _channel = MethodChannel(
-    'oo_music/playback_locks',
+    'xiaoqi_music/playback_locks',
   );
 
   static bool _wifiHeld = false;

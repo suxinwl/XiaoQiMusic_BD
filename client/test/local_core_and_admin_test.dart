@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:oo_music/admin/admin_console_page.dart';
-import 'package:oo_music/local_core/local_admin_api.dart';
-import 'package:oo_music/local_core/local_core_service.dart';
-import 'package:oo_music/local_core/xiaoqi_core_ffi.dart';
+import 'package:xiaoqi_music/admin/admin_console_page.dart';
+import 'package:xiaoqi_music/local_core/local_admin_api.dart';
+import 'package:xiaoqi_music/local_core/local_core_service.dart';
+import 'package:xiaoqi_music/local_core/xiaoqi_core_ffi.dart';
 
 class _FakeBridge implements XiaoqiCoreBridge {
   int port = 54321;

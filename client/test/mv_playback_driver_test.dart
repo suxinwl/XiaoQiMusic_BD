@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/platform/mv_playback_driver.dart';
+import 'package:xiaoqi_music/platform/mv_playback_driver.dart';
 
 void main() {
   test('未实现 MV 驱动的平台给出稳定错误', () async {

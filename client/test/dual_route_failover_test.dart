@@ -8,17 +8,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/client_account.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/song.dart';
-import 'package:oo_music/player/playback_engine.dart';
-import 'package:oo_music/screens/home_page.dart';
-import 'package:oo_music/services/app_update_service.dart';
-import 'package:oo_music/storage/local_library_store.dart';
-import 'package:oo_music/theme/app_theme.dart';
-import 'package:oo_music/widgets/desktop_settings_page.dart';
-import 'package:oo_music/widgets/suxin_network_image.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/client_account.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/song.dart';
+import 'package:xiaoqi_music/player/playback_engine.dart';
+import 'package:xiaoqi_music/screens/home_page.dart';
+import 'package:xiaoqi_music/services/app_update_service.dart';
+import 'package:xiaoqi_music/storage/local_library_store.dart';
+import 'package:xiaoqi_music/theme/app_theme.dart';
+import 'package:xiaoqi_music/widgets/desktop_settings_page.dart';
+import 'package:xiaoqi_music/widgets/suxin_network_image.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -468,8 +468,8 @@ void main() {
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(360, 720));
         addTearDown(() => tester.binding.setSurfaceSize(null));
-        const volumeChannel = MethodChannel('oo_music/system_volume');
-        const permChannel = MethodChannel('oo_music/android_permissions');
+        const volumeChannel = MethodChannel('xiaoqi_music/system_volume');
+        const permChannel = MethodChannel('xiaoqi_music/android_permissions');
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         messenger.setMockMethodCallHandler(
@@ -617,8 +617,8 @@ void main() {
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(393, 800));
         addTearDown(() => tester.binding.setSurfaceSize(null));
-        const volumeChannel = MethodChannel('oo_music/system_volume');
-        const permChannel = MethodChannel('oo_music/android_permissions');
+        const volumeChannel = MethodChannel('xiaoqi_music/system_volume');
+        const permChannel = MethodChannel('xiaoqi_music/android_permissions');
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         messenger.setMockMethodCallHandler(
@@ -713,8 +713,8 @@ void main() {
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(393, 800));
         addTearDown(() => tester.binding.setSurfaceSize(null));
-        const volumeChannel = MethodChannel('oo_music/system_volume');
-        const permChannel = MethodChannel('oo_music/android_permissions');
+        const volumeChannel = MethodChannel('xiaoqi_music/system_volume');
+        const permChannel = MethodChannel('xiaoqi_music/android_permissions');
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         messenger.setMockMethodCallHandler(

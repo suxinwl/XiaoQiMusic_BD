@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/lyrics/lrc_parser.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/client_account.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/playback.dart';
-import 'package:oo_music/models/playlist.dart';
-import 'package:oo_music/models/song.dart';
-import 'package:oo_music/storage/local_library_store.dart';
-import 'package:oo_music/widgets/account_dialog.dart';
-import 'package:oo_music/widgets/library_sidebar.dart';
-import 'package:oo_music/widgets/player_bar.dart';
+import 'package:xiaoqi_music/lyrics/lrc_parser.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/client_account.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/playback.dart';
+import 'package:xiaoqi_music/models/playlist.dart';
+import 'package:xiaoqi_music/models/song.dart';
+import 'package:xiaoqi_music/storage/local_library_store.dart';
+import 'package:xiaoqi_music/widgets/account_dialog.dart';
+import 'package:xiaoqi_music/widgets/library_sidebar.dart';
+import 'package:xiaoqi_music/widgets/player_bar.dart';
 
 void main() {
   test('解析多时间标签、小数秒和 offset', () {

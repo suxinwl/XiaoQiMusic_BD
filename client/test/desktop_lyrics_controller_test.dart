@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/platform/desktop_lyrics_controller.dart';
-import 'package:oo_music/platform/desktop_lyrics_platform.dart';
+import 'package:xiaoqi_music/platform/desktop_lyrics_controller.dart';
+import 'package:xiaoqi_music/platform/desktop_lyrics_platform.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const channel = MethodChannel('oo_music/desktop_lyrics');
+  const channel = MethodChannel('xiaoqi_music/desktop_lyrics');
   final calls = <MethodCall>[];
 
   setUp(() {

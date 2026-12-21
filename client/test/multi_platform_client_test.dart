@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/client_account.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/storage/local_library_store.dart';
-import 'package:oo_music/widgets/account_dialog.dart';
-import 'package:oo_music/widgets/music_source_switcher.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/client_account.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/storage/local_library_store.dart';
+import 'package:xiaoqi_music/widgets/account_dialog.dart';
+import 'package:xiaoqi_music/widgets/music_source_switcher.dart';
 
 void main() {
   test('平台来源标识用于音频、MV 和下载请求头', () {

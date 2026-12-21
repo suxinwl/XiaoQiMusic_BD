@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-const MethodChannel _channel = MethodChannel('oo_music/android_permissions');
+const MethodChannel _channel = MethodChannel('xiaoqi_music/android_permissions');
 
 /// Requests notification permission on Android 13 and newer.
 ///

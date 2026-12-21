@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/platform/desktop_lyrics_platform.dart';
-import 'package:oo_music/platform/desktop_lyrics_platform_factory.dart';
-import 'package:oo_music/platform/mv_playback_driver.dart';
-import 'package:oo_music/platform/mv_playback_driver_factory.dart';
-import 'package:oo_music/platform/video_player_mv_playback_driver.dart';
+import 'package:xiaoqi_music/platform/desktop_lyrics_platform.dart';
+import 'package:xiaoqi_music/platform/desktop_lyrics_platform_factory.dart';
+import 'package:xiaoqi_music/platform/mv_playback_driver.dart';
+import 'package:xiaoqi_music/platform/mv_playback_driver_factory.dart';
+import 'package:xiaoqi_music/platform/video_player_mv_playback_driver.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,7 +57,7 @@ void main() {
   });
 
   test('缺失 Windows 原生通道时安全返回，不在关闭后调用通道', () async {
-    const channel = MethodChannel('oo_music/test_missing_windows_lyrics');
+    const channel = MethodChannel('xiaoqi_music/test_missing_windows_lyrics');
     final lyrics = MethodChannelDesktopLyricsPlatform(channel: channel);
     expect(
       await lyrics.show(lyric: '歌词', translation: '', isPlaying: false),

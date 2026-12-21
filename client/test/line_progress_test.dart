@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/lyrics/line_progress.dart';
-import 'package:oo_music/lyrics/lrc_parser.dart';
+import 'package:xiaoqi_music/lyrics/line_progress.dart';
+import 'package:xiaoqi_music/lyrics/lrc_parser.dart';
 
 void main() {
   test('LRC sweep estimates between distinct timestamps and clamps seeks', () {

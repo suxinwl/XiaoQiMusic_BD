@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/music_source.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
 
 void main() {
   test('MusicSource.migu disables deprecated QR login just like kuwo', () {

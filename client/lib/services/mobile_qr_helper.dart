@@ -8,7 +8,7 @@ import '../platform/app_platform.dart';
 class MobileQrHelper {
   MobileQrHelper._();
 
-  static const MethodChannel _channel = MethodChannel('oo_music/app_launcher');
+  static const MethodChannel _channel = MethodChannel('xiaoqi_music/app_launcher');
 
   /// 将二维码 PNG 字节写入系统相册（Android MediaStore / iOS Photos）。
   static Future<bool> saveQrImageToGallery(

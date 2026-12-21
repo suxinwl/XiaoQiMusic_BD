@@ -1,4 +1,4 @@
-"""ADB-server client for an isolated oo music emulator test.
+"""ADB-server client for an isolated XiaoQiMusic Local emulator test.
 
 Uses the standard ADB smart-socket/sync protocols on localhost:5037; no new ADB
 server, authentication keys, root, or device settings. Only emulator-* targets
@@ -79,8 +79,8 @@ class Emulator:
             return bytes(output)
 
     def push(self, source: Path, destination: str) -> None:
-        if not destination.startswith("/data/local/tmp/oo-music-"):
-            raise ValueError("Test files may only be pushed into oo-music-* temp paths")
+        if not destination.startswith("/data/local/tmp/xiaoqi-music-"):
+            raise ValueError("Test files may only be pushed into xiaoqi-music-* temp paths")
         with self.connection() as sock:
             send_service(sock, "sync:")
             target = f"{destination},33188".encode()  # ordinary 0644 file

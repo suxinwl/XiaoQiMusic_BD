@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/playlist.dart';
-import 'package:oo_music/models/song.dart';
-import 'package:oo_music/theme/app_theme.dart';
-import 'package:oo_music/widgets/music_login_dialog.dart';
-import 'package:oo_music/widgets/xiaoqi_discover_page.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/playlist.dart';
+import 'package:xiaoqi_music/models/song.dart';
+import 'package:xiaoqi_music/theme/app_theme.dart';
+import 'package:xiaoqi_music/widgets/music_login_dialog.dart';
+import 'package:xiaoqi_music/widgets/xiaoqi_discover_page.dart';
 
 void main() {
   test('MusicSource.soda 汽水音乐元信息、登录方式与别名解析', () {

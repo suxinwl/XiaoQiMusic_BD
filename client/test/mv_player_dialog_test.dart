@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/song.dart';
-import 'package:oo_music/platform/mv_playback_driver.dart';
-import 'package:oo_music/widgets/mv_player_dialog.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/song.dart';
+import 'package:xiaoqi_music/platform/mv_playback_driver.dart';
+import 'package:xiaoqi_music/widgets/mv_player_dialog.dart';
 
 void main() {
   const song = Song(

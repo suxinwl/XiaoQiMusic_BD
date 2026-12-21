@@ -66,7 +66,7 @@ if (!releaseSigningConfigured) {
 }
 
 android {
-    namespace = "com.yskj0864.oo_music"
+    namespace = "com.xiaoqi.music"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

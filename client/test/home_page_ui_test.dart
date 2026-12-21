@@ -8,16 +8,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/song.dart';
-import 'package:oo_music/platform/mv_playback_driver.dart';
-import 'package:oo_music/player/playback_engine.dart';
-import 'package:oo_music/screens/home_page.dart';
-import 'package:oo_music/storage/local_library_store.dart';
-import 'package:oo_music/theme/app_theme.dart';
-import 'package:oo_music/widgets/app_dialog.dart';
-import 'package:oo_music/widgets/mv_player_dialog.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/song.dart';
+import 'package:xiaoqi_music/platform/mv_playback_driver.dart';
+import 'package:xiaoqi_music/player/playback_engine.dart';
+import 'package:xiaoqi_music/screens/home_page.dart';
+import 'package:xiaoqi_music/storage/local_library_store.dart';
+import 'package:xiaoqi_music/theme/app_theme.dart';
+import 'package:xiaoqi_music/widgets/app_dialog.dart';
+import 'package:xiaoqi_music/widgets/mv_player_dialog.dart';
 
 void main() {
   desktopTestWidgets('歌曲行固定展示 MV，并可从当前歌单添加到其他本地歌单', (tester) async {
@@ -301,7 +301,7 @@ void main() {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await tester.binding.setSurfaceSize(const Size(1200, 860));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    const channel = MethodChannel('oo_music/desktop_lyrics');
+    const channel = MethodChannel('xiaoqi_music/desktop_lyrics');
     final calls = <MethodCall>[];
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

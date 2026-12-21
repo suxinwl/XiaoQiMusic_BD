@@ -557,16 +557,16 @@ class MusicApi {
 
   Map<String, String> authorizationHeadersFor(MusicSource source) {
     final account = _accounts[source];
-    final headers = <String, String>{'X-OO-Music-Source': source.storageValue};
+    final headers = <String, String>{'X-XiaoQi-Music-Source': source.storageValue};
     if (account != null && account.source == source && account.canSwitch) {
-      headers['X-OO-Music-Account-ID'] = account.accountId;
-      headers['X-OO-Music-Access-Key'] = account.accessKey!.trim();
+      headers['X-XiaoQi-Music-Account-ID'] = account.accountId;
+      headers['X-XiaoQi-Music-Access-Key'] = account.accessKey!.trim();
     } else {
       final fallback = _fallbackConnectedAccount();
       if (fallback != null) {
-        headers['X-OO-Music-Auth-Source'] = fallback.source.storageValue;
-        headers['X-OO-Music-Auth-Account-ID'] = fallback.accountId;
-        headers['X-OO-Music-Auth-Access-Key'] = fallback.accessKey!.trim();
+        headers['X-XiaoQi-Music-Auth-Source'] = fallback.source.storageValue;
+        headers['X-XiaoQi-Music-Auth-Account-ID'] = fallback.accountId;
+        headers['X-XiaoQi-Music-Auth-Access-Key'] = fallback.accessKey!.trim();
       }
     }
     return headers;
@@ -586,9 +586,9 @@ class MusicApi {
       path: '/api/client/account',
       queryParameters: <String, String>{'source': account.source.storageValue},
       headers: <String, String>{
-        'X-OO-Music-Source': account.source.storageValue,
-        'X-OO-Music-Account-ID': accountID,
-        'X-OO-Music-Access-Key': accessKey,
+        'X-XiaoQi-Music-Source': account.source.storageValue,
+        'X-XiaoQi-Music-Account-ID': accountID,
+        'X-XiaoQi-Music-Access-Key': accessKey,
       },
     );
     final responseAccountID = json['accountId']?.toString().trim() ?? '';
@@ -618,7 +618,7 @@ class MusicApi {
       httpMethod: 'POST',
       path: '/api/client/login/sessions',
       queryParameters: query,
-      headers: <String, String>{'X-OO-Music-Source': source.storageValue},
+      headers: <String, String>{'X-XiaoQi-Music-Source': source.storageValue},
     );
     return MusicLoginSession.fromJson(json);
   }
@@ -636,7 +636,7 @@ class MusicApi {
       httpMethod: 'GET',
       path: '/api/client/login/sessions/${Uri.encodeComponent(normalized)}',
       queryParameters: <String, String>{'source': source.storageValue},
-      headers: <String, String>{'X-OO-Music-Source': source.storageValue},
+      headers: <String, String>{'X-XiaoQi-Music-Source': source.storageValue},
     );
     return MusicLoginSession.fromJson(json);
   }
@@ -649,7 +649,7 @@ class MusicApi {
       httpMethod: 'DELETE',
       path: '/api/client/login/sessions/${Uri.encodeComponent(normalized)}',
       queryParameters: <String, String>{'source': source.storageValue},
-      headers: <String, String>{'X-OO-Music-Source': source.storageValue},
+      headers: <String, String>{'X-XiaoQi-Music-Source': source.storageValue},
       allowEmpty: true,
     );
   }
@@ -1314,9 +1314,9 @@ class MusicApi {
       path: '/api/client/playlists',
       queryParameters: <String, String>{'source': account.source.storageValue},
       headers: <String, String>{
-        'X-OO-Music-Source': account.source.storageValue,
-        'X-OO-Music-Account-ID': account.accountId,
-        'X-OO-Music-Access-Key': accessKey,
+        'X-XiaoQi-Music-Source': account.source.storageValue,
+        'X-XiaoQi-Music-Account-ID': account.accountId,
+        'X-XiaoQi-Music-Access-Key': accessKey,
       },
     );
     final items = json['playlists'];
@@ -1358,9 +1358,9 @@ class MusicApi {
       path: '/api/client/playlists/${Uri.encodeComponent(playlistId)}/tracks',
       queryParameters: <String, String>{'source': account.source.storageValue},
       headers: <String, String>{
-        'X-OO-Music-Source': account.source.storageValue,
-        'X-OO-Music-Account-ID': account.accountId,
-        'X-OO-Music-Access-Key': accessKey,
+        'X-XiaoQi-Music-Source': account.source.storageValue,
+        'X-XiaoQi-Music-Account-ID': account.accountId,
+        'X-XiaoQi-Music-Access-Key': accessKey,
       },
     );
     final items = json['items'];
@@ -1527,12 +1527,12 @@ class MusicApi {
       requestHeaders['Content-Type'] = 'application/json; charset=utf-8';
     }
     if (headers != null) {
-      if (headers.containsKey('X-OO-Music-Source')) {
-        requestHeaders.remove('X-OO-Music-Account-ID');
-        requestHeaders.remove('X-OO-Music-Access-Key');
-        requestHeaders.remove('X-OO-Music-Auth-Source');
-        requestHeaders.remove('X-OO-Music-Auth-Account-ID');
-        requestHeaders.remove('X-OO-Music-Auth-Access-Key');
+      if (headers.containsKey('X-XiaoQi-Music-Source')) {
+        requestHeaders.remove('X-XiaoQi-Music-Account-ID');
+        requestHeaders.remove('X-XiaoQi-Music-Access-Key');
+        requestHeaders.remove('X-XiaoQi-Music-Auth-Source');
+        requestHeaders.remove('X-XiaoQi-Music-Auth-Account-ID');
+        requestHeaders.remove('X-XiaoQi-Music-Auth-Access-Key');
       }
       requestHeaders.addAll(headers);
     }

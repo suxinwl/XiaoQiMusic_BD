@@ -24,7 +24,7 @@ import UIKit
   }
 
   private func attachAppLauncherChannel(messenger: FlutterBinaryMessenger) {
-    let channel = FlutterMethodChannel(name: "oo_music/app_launcher", binaryMessenger: messenger)
+    let channel = FlutterMethodChannel(name: "xiaoqi_music/app_launcher", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
       DispatchQueue.main.async {
         switch call.method {

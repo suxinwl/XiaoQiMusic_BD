@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/theme/app_theme.dart';
+import 'package:xiaoqi_music/theme/app_theme.dart';
 
 void main() {
   test('SuxinAccentTheme includes 素雅白 and 石墨黑 monochrome themes', () {

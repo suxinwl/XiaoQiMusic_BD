@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/client_account.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/song.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/client_account.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/song.dart';
 
 void main() {
   test('相对地址保留查询参数并支持 API 子路径', () {
@@ -69,9 +69,9 @@ void main() {
       expect(request.method, 'GET');
       expect(request.url.path, '/api/client/account');
       expect(request.url.queryParameters['source'], 'qq');
-      expect(request.headers['X-OO-Music-Source'], 'qq');
-      expect(request.headers['X-OO-Music-Account-ID'], '209192670');
-      expect(request.headers['X-OO-Music-Access-Key'], 'access-key');
+      expect(request.headers['X-XiaoQi-Music-Source'], 'qq');
+      expect(request.headers['X-XiaoQi-Music-Account-ID'], '209192670');
+      expect(request.headers['X-XiaoQi-Music-Access-Key'], 'access-key');
       return http.Response(
         jsonEncode(<String, dynamic>{
           'accountId': '',
@@ -158,8 +158,8 @@ void main() {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
       expect(request.url.path, '/api/client/playlists');
-      expect(request.headers['X-OO-Music-Account-ID'], '209192670');
-      expect(request.headers['X-OO-Music-Access-Key'], 'access-key');
+      expect(request.headers['X-XiaoQi-Music-Account-ID'], '209192670');
+      expect(request.headers['X-XiaoQi-Music-Access-Key'], 'access-key');
       return http.Response(
         jsonEncode(<String, dynamic>{
           'playlists': <Map<String, dynamic>>[
@@ -227,8 +227,8 @@ void main() {
     final requestedPaths = <String>[];
     final client = MockClient((request) async {
       requestedPaths.add(request.url.path);
-      expect(request.headers['X-OO-Music-Account-ID'], '209192670');
-      expect(request.headers['X-OO-Music-Access-Key'], 'access-key');
+      expect(request.headers['X-XiaoQi-Music-Account-ID'], '209192670');
+      expect(request.headers['X-XiaoQi-Music-Access-Key'], 'access-key');
       final body = switch (request.url.path) {
         '/api/search' => <String, dynamic>{'items': <dynamic>[]},
         '/api/tracks' => <String, dynamic>{'items': <dynamic>[]},
@@ -287,9 +287,9 @@ void main() {
 
   test('未登录时公开业务接口不携带授权头', () async {
     final client = MockClient((request) async {
-      expect(request.headers['X-OO-Music-Source'], 'qq');
-      expect(request.headers.containsKey('X-OO-Music-Account-ID'), isFalse);
-      expect(request.headers.containsKey('X-OO-Music-Access-Key'), isFalse);
+      expect(request.headers['X-XiaoQi-Music-Source'], 'qq');
+      expect(request.headers.containsKey('X-XiaoQi-Music-Account-ID'), isFalse);
+      expect(request.headers.containsKey('X-XiaoQi-Music-Access-Key'), isFalse);
       return http.Response(
         jsonEncode(<String, dynamic>{'items': <dynamic>[]}),
         200,
@@ -303,9 +303,9 @@ void main() {
 
   test('校验指定账号时显式授权头不会被当前登录账号覆盖', () async {
     final client = MockClient((request) async {
-      expect(request.headers['X-OO-Music-Account-ID'], 'target-uin');
-      expect(request.headers['X-OO-Music-Access-Key'], 'target-key');
-      expect(request.headers['X-OO-Music-Source'], 'qq');
+      expect(request.headers['X-XiaoQi-Music-Account-ID'], 'target-uin');
+      expect(request.headers['X-XiaoQi-Music-Access-Key'], 'target-key');
+      expect(request.headers['X-XiaoQi-Music-Source'], 'qq');
       return http.Response(
         jsonEncode(<String, dynamic>{
           'accountId': 'target-uin',
@@ -342,9 +342,9 @@ void main() {
     final client = MockClient((request) async {
       requests.add(request.url.path);
       expect(request.url.queryParameters['source'], 'netease');
-      expect(request.headers['X-OO-Music-Source'], 'netease');
-      expect(request.headers['X-OO-Music-Account-ID'], 'netease-account');
-      expect(request.headers['X-OO-Music-Access-Key'], 'netease-key');
+      expect(request.headers['X-XiaoQi-Music-Source'], 'netease');
+      expect(request.headers['X-XiaoQi-Music-Account-ID'], 'netease-account');
+      expect(request.headers['X-XiaoQi-Music-Access-Key'], 'netease-key');
       final body = switch (request.url.path) {
         '/api/search' => <String, dynamic>{
           'source': 'netease',
@@ -409,9 +409,9 @@ void main() {
 
   test('网易云匿名请求不会复用当前 QQ 账号授权头', () async {
     final client = MockClient((request) async {
-      expect(request.headers['X-OO-Music-Source'], 'netease');
-      expect(request.headers.containsKey('X-OO-Music-Account-ID'), isFalse);
-      expect(request.headers.containsKey('X-OO-Music-Access-Key'), isFalse);
+      expect(request.headers['X-XiaoQi-Music-Source'], 'netease');
+      expect(request.headers.containsKey('X-XiaoQi-Music-Account-ID'), isFalse);
+      expect(request.headers.containsKey('X-XiaoQi-Music-Access-Key'), isFalse);
       return http.Response(
         jsonEncode(<String, dynamic>{
           'source': 'netease',
@@ -452,7 +452,7 @@ void main() {
     final client = MockClient((request) async {
       expect(request.url.path, '/api/client/login/sessions');
       expect(request.url.queryParameters['source'], 'netease');
-      expect(request.headers['X-OO-Music-Source'], 'netease');
+      expect(request.headers['X-XiaoQi-Music-Source'], 'netease');
       return http.Response(
         jsonEncode(<String, dynamic>{
           'sessionId': 'netease-session',
@@ -527,14 +527,14 @@ void main() {
     ]);
   });
 
-  test('仅绑定汽水账号时播放网易云歌曲通过 X-OO-Music-Auth-* 兜底鉴权且不串号', () async {
+  test('仅绑定汽水账号时播放网易云歌曲通过 X-XiaoQi-Music-Auth-* 兜底鉴权且不串号', () async {
     final client = MockClient((request) async {
-      expect(request.headers['X-OO-Music-Source'], 'netease');
-      expect(request.headers.containsKey('X-OO-Music-Account-ID'), isFalse);
-      expect(request.headers.containsKey('X-OO-Music-Access-Key'), isFalse);
-      expect(request.headers['X-OO-Music-Auth-Source'], 'qs');
-      expect(request.headers['X-OO-Music-Auth-Account-ID'], 'qs-uid-1');
-      expect(request.headers['X-OO-Music-Auth-Access-Key'], 'qs-key-1');
+      expect(request.headers['X-XiaoQi-Music-Source'], 'netease');
+      expect(request.headers.containsKey('X-XiaoQi-Music-Account-ID'), isFalse);
+      expect(request.headers.containsKey('X-XiaoQi-Music-Access-Key'), isFalse);
+      expect(request.headers['X-XiaoQi-Music-Auth-Source'], 'qs');
+      expect(request.headers['X-XiaoQi-Music-Auth-Account-ID'], 'qs-uid-1');
+      expect(request.headers['X-XiaoQi-Music-Auth-Access-Key'], 'qs-key-1');
       return http.Response(
         jsonEncode(<String, dynamic>{
           'source': 'netease',

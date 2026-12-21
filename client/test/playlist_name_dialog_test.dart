@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/theme/app_theme.dart';
-import 'package:oo_music/widgets/playlist_name_dialog.dart';
+import 'package:xiaoqi_music/theme/app_theme.dart';
+import 'package:xiaoqi_music/widgets/playlist_name_dialog.dart';
 
 void main() {
   setUp(() => WidgetController.hitTestWarningShouldBeFatal = true);

@@ -10,7 +10,7 @@ class IosLiveActivityLyrics {
   IosLiveActivityLyrics._();
 
   static const MethodChannel _channel = MethodChannel(
-    'oo_music/live_activity_lyrics',
+    'xiaoqi_music/live_activity_lyrics',
   );
 
   static bool get isSupported => AppPlatform.current == AppPlatformKind.iOS;

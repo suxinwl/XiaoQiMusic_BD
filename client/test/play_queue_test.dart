@@ -1,10 +1,10 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/models/playlist.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/song.dart';
-import 'package:oo_music/player/play_queue.dart';
+import 'package:xiaoqi_music/models/playlist.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/song.dart';
+import 'package:xiaoqi_music/player/play_queue.dart';
 
 Song _song(int id, {MusicSource source = MusicSource.qq}) => Song(
   id: id,

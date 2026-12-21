@@ -51,7 +51,7 @@ class MethodChannelDesktopLyricsPlatform implements DesktopLyricsPlatform {
     _channel.setMethodCallHandler(_handleNativeCall);
   }
 
-  static const String _channelName = 'oo_music/desktop_lyrics';
+  static const String _channelName = 'xiaoqi_music/desktop_lyrics';
 
   final MethodChannel _channel;
   final StreamController<DesktopLyricsEvent> _events =

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/models/app_update.dart';
-import 'package:oo_music/services/app_update_service.dart';
-import 'package:oo_music/theme/app_theme.dart';
-import 'package:oo_music/widgets/desktop_settings_page.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/models/app_update.dart';
+import 'package:xiaoqi_music/services/app_update_service.dart';
+import 'package:xiaoqi_music/theme/app_theme.dart';
+import 'package:xiaoqi_music/widgets/desktop_settings_page.dart';
 
 void main() {
   test('版本更新响应解析镜像并忽略空地址', () {

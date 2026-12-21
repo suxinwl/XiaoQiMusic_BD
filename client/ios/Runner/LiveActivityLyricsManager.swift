@@ -15,7 +15,7 @@ final class LiveActivityLyricsManager: NSObject {
   private var activeSongKey: String = ""
 
   func attach(messenger: FlutterBinaryMessenger) {
-    let ch = FlutterMethodChannel(name: "oo_music/live_activity_lyrics", binaryMessenger: messenger)
+    let ch = FlutterMethodChannel(name: "xiaoqi_music/live_activity_lyrics", binaryMessenger: messenger)
     self.channel = ch
     ch.setMethodCallHandler { [weak self] call, result in
       guard let self else {

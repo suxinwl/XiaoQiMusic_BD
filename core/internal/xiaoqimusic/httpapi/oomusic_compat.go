@@ -63,10 +63,17 @@ func (a *API) registerOOMusicCompat(group *RouterGroup) {
 	api.GET("/client/app-update", a.ooHandleAppUpdate)
 }
 
+func clientHeader(r *Request, primary, legacy string) string {
+	if val := strings.TrimSpace(r.Header.Get(primary)); val != "" {
+		return val
+	}
+	return strings.TrimSpace(r.Header.Get(legacy))
+}
+
 func (a *API) ooSourceFromRequest(r *Request) string {
 	src := strings.TrimSpace(r.Get("source").String())
 	if src == "" {
-		src = strings.TrimSpace(r.Header.Get("X-OO-Music-Source"))
+		src = clientHeader(r, "X-XiaoQi-Music-Source", "X-OO-Music-Source")
 	}
 	if src == "" {
 		src = "qq"
@@ -82,16 +89,16 @@ func (a *API) ooAuthenticateClient(r *Request, required bool) (store.PoolAccount
 	}
 	mustAuth := required || cfg.PublicAPIRequireAuth
 	src := a.ooSourceFromRequest(r)
-	accID := strings.TrimSpace(r.Header.Get("X-OO-Music-Account-ID"))
-	accessKey := strings.TrimSpace(r.Header.Get("X-OO-Music-Access-Key"))
+	accID := clientHeader(r, "X-XiaoQi-Music-Account-ID", "X-OO-Music-Account-ID")
+	accessKey := clientHeader(r, "X-XiaoQi-Music-Access-Key", "X-OO-Music-Access-Key")
 
 	// 1. Verify platform-account AccessKey when provided.
 	if accID != "" && accessKey != "" {
 		authSrc := src
 		if !required {
-			if headerAuthSrc := strings.TrimSpace(r.Header.Get("X-OO-Music-Auth-Source")); headerAuthSrc != "" {
+			if headerAuthSrc := clientHeader(r, "X-XiaoQi-Music-Auth-Source", "X-OO-Music-Auth-Source"); headerAuthSrc != "" {
 				authSrc = domain.NormalizeSource(headerAuthSrc)
-			} else if headerSrc := strings.TrimSpace(r.Header.Get("X-OO-Music-Source")); headerSrc != "" {
+			} else if headerSrc := clientHeader(r, "X-XiaoQi-Music-Source", "X-OO-Music-Source"); headerSrc != "" {
 				authSrc = domain.NormalizeSource(headerSrc)
 			}
 		}
@@ -125,10 +132,10 @@ func (a *API) ooAuthenticateClient(r *Request, required bool) (store.PoolAccount
 	//    b) Logged-in GoSuxin member session (X-Music-Token);
 	//    c) Verified player passcode (X-Music-Passcode).
 	if !required {
-		fbAccID := strings.TrimSpace(r.Header.Get("X-OO-Music-Auth-Account-ID"))
-		fbAccessKey := strings.TrimSpace(r.Header.Get("X-OO-Music-Auth-Access-Key"))
+		fbAccID := clientHeader(r, "X-XiaoQi-Music-Auth-Account-ID", "X-OO-Music-Auth-Account-ID")
+		fbAccessKey := clientHeader(r, "X-XiaoQi-Music-Auth-Access-Key", "X-OO-Music-Auth-Access-Key")
 		if fbAccID != "" && fbAccessKey != "" {
-			fbSrc := strings.TrimSpace(r.Header.Get("X-OO-Music-Auth-Source"))
+			fbSrc := clientHeader(r, "X-XiaoQi-Music-Auth-Source", "X-OO-Music-Auth-Source")
 			var ok bool
 			var verifyErr error
 			if fbSrc != "" {

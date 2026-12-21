@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/lyrics/lrc_parser.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/song.dart';
-import 'package:oo_music/theme/app_theme.dart';
-import 'package:oo_music/widgets/lyrics_panel.dart';
-import 'package:oo_music/widgets/now_playing_page.dart';
+import 'package:xiaoqi_music/lyrics/lrc_parser.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/song.dart';
+import 'package:xiaoqi_music/theme/app_theme.dart';
+import 'package:xiaoqi_music/widgets/lyrics_panel.dart';
+import 'package:xiaoqi_music/widgets/now_playing_page.dart';
 
 void main() {
   final lines = List<LrcLine>.generate(

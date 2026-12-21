@@ -33,7 +33,7 @@ class AppUpdateService {
   PackageInfo? _packageInfo;
 
   static const MethodChannel _installerChannel = MethodChannel(
-    'oo_music/update_installer',
+    'xiaoqi_music/update_installer',
   );
 
   String get platformName => switch (AppPlatform.current) {
@@ -134,7 +134,7 @@ class AppUpdateService {
   Future<Directory> _updateDirectory() async {
     final temporary = await getTemporaryDirectory();
     final directory = Directory(
-      '${temporary.path}${Platform.pathSeparator}oo-music-updates',
+      '${temporary.path}${Platform.pathSeparator}xiaoqi-music-updates',
     );
     if (!await directory.exists()) {
       await directory.create(recursive: true);

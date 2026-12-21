@@ -1,68 +1,53 @@
-# 跨平台兼容说明
+# 四端跨平台架构与适配说明（小柒音乐·本地版）
 
-## 设计边界
+## 1. 整体架构边界
 
-共享层负责所有与操作系统无关的业务：
+**小柒音乐·本地版（XiaoQiMusic Local，`com.xiaoqi.music`）** 采用「Flutter 跨平台 UI + 进程内嵌 Go 原生音乐核心」双层结构，四端共用同一套业务逻辑与六平台解析引擎：
 
-- QQ 音乐后端 API、数据模型、歌词解析、播放队列。
-- 本地 SQLite、客户端账号缓存、本地与远程歌单。
-- 搜索、歌曲列表、歌单、歌词、账号和播放器控件。
+- **共享 Go 核心（`../core/`）**：负责六平台（QQ / 网易云 / 酷狗 / 酷我 / 咪咕 / 汽水）聚合发现、搜索、多源瀑布流解析、音频代理流、歌词、二维码/短信/Cookie 号池管理、VIP 体验卡、可配置远端零 JS 源同步、纯 Go `goja` LX 脚本预审计沙箱、`.xqbackup` 口令加密迁移与本地 SQLite 持久化。
+- **共享 Flutter 业务层（`lib/`）**：负责本地引擎 FFI 桥接（`lib/local_core/`）、8 大原生后台控制台（`lib/admin/`）、播放队列、逐字/翻译歌词解析、本地歌单曲库（`xiaoqi_music/library.sqlite3`）与自适应多端 UI。
 
-平台适配层只负责操作系统能力：
+### 平台适配矩阵
 
-| 能力 | 接口 | macOS | Windows | Android |
-| --- | --- | --- | --- | --- |
-| 音频播放 | `PlaybackEngine` | `audioplayers` | `media_kit` | `just_audio`/ExoPlayer |
-| MV 播放 | `MvPlaybackDriver` | `video_player` | `media_kit` | `video_player` |
-| 桌面歌词 | `DesktopLyricsPlatform` | AppKit 方法通道 | Win32 方法通道 | 待接悬浮窗/前台服务 |
-| 快捷键 | `AppPlatform` | Command+Shift+L | Ctrl+Shift+L | 无桌面快捷键 |
-| 下载目录 | `path_provider` | Downloads | Downloads | 私有缓存 + SAF 系统保存对话框 |
+| 能力 | 抽象接口 / 模块 | Windows (x64) | macOS (Universal) | Android (手机 / Pad) | iOS / iPadOS |
+| --- | --- | --- | --- | --- | --- |
+| **内嵌 Go 核心** | `LocalCoreService`（FFI） | `xiaoqi_core.dll` | `libxiaoqi_core.dylib`（`x86_64 + arm64`） | `libxiaoqi_core.so`（`arm64-v8a / armeabi-v7a / x86_64`） | `XiaoqiCore.xcframework`（静态库 `ios-arm64` + `ios-x86_64-simulator`） |
+| **屏幕布局形态** | `AppPlatform.useDesktopWorkspace` | 3 栏 PC 工作台 | 3 栏 PC 工作台 | 手机 4-Tab / Pad 2~3 栏 PC 工作台 | iPhone 4-Tab / iPad 2~3 栏 PC 工作台 |
+| **音频播放** | `PlaybackEngine` | `audioplayers` / 桌面引擎 | `audioplayers` | `just_audio` + ExoPlayer + `audio_service` 前台服务 | `just_audio` + `audio_service` / `AVAudioSession` |
+| **系统歌词拓展** | `DesktopLyricsPlatform` / Live Activity | 桌面内嵌同步歌词面板 | 桌面内嵌同步歌词面板 | Android 系统悬浮歌词（`xiaoqi_music/desktop_lyrics`） | 画中画 PiP 歌词 + 灵动岛 `LyricsLiveActivityExtension` |
+| **下载与导出** | `DownloadService` / `DownloadFileExport` | `Downloads/XiaoQiMusic` | `Downloads/XiaoQiMusic` | 应用缓存 `XiaoQiMusic` + SAF（`xiaoqi_music/file_export`） | 应用私有文档目录 |
+| **局域网共享** | `XiaoqiCoreSetLanShare` | 支持（仅 `/music/*`，屏蔽 `/admin/*`） | 支持（仅 `/music/*`，屏蔽 `/admin/*`） | 默认关闭（本机回环） | 默认关闭（本机回环） |
 
-## Windows 实现
+---
 
-1. `windows/` Runner 已加入；标题显示 `oo music`、版本和 Windows 模式，
-   初始尺寸 1180×780，最小客户区 980×640。
-2. Windows 音频使用串行、可取消、带超时隔离的 `MediaKitPlaybackEngine`；避免
-   Media Foundation 插件同步阻塞平台线程。Mac 音频实现不变。
-   SQLite 使用包原生构建钩子，DLL 随应用打包。
-3. `MediaKitMvPlaybackDriver` 按需创建原生播放器，保留 CDN 请求头。
-   共享弹窗提供中文播放控件；支持加载超时、关闭取消、安全错误和一次性资源释放。
-4. `desktop_lyrics_platform_factory.dart` 的 Windows 分支复用方法通道，连接
-   `windows/runner/desktop_lyrics_window.cpp`。Win32/GDI+ 实现透明置顶、不激活、
-   描边歌词、悬停播放控件、锁定、拖动和宽度调整，并处理 DPI/屏幕变更与关闭清理。
-5. CMake 将完整便携应用放在构建目录，并附 Release VC 运行库；Inno Setup 安装器默认安装到
-   当前用户的 LocalAppData。Windows/macOS 设置页可手动检查更新，应用也会每 6 小时检查。
-   安装包镜像由管理后台发布记录配置。
-6. 用户已接受的 Windows 临时测试版自 `1.0.4+5` 默认绕开 Flutter MSAA/UIA 桥接，
-   不影响 Mac。`--windows-accessibility-normal` / `Start-Normal.cmd` 可切回标准模式，
-   恢复屏幕阅读器/UI 自动化，但已知 Flutter AX 树崩溃风险仍在。
+## 2. 屏幕自适应规则
 
-详细命令和手工验收见 [Windows 说明](windows.md)。桌面快捷键目前只在应用获得焦点时响应。
+统一由 `lib/platform/app_platform.dart` 基于逻辑视口尺寸动态判断，支持平板分屏、旋转及不同 DPI：
 
-## Android 实现
+- **PC / 平板工作台阈值**：`isDesktop || (viewport.shortestSide >= 600 && viewport.width >= 720)`（直接按外层视口高度判断，避免状态栏 `SafeArea` 误缩高度导致平板回退为手机布局）。
+- **手机端（iPhone / Android 手机）**：4-Tab 底部导航（发现 / 搜索 / 曲库 / 我的）+ 悬浮 MiniPlayer + 全屏黑胶播放页。
+- **平板竖屏（如 iPad `820×1180 dp`）**：自动进入 **2 栏 PC 工作台**（左侧常驻音乐库 + 中央发现/搜索/歌单 + 单行桌面播放器栏）。
+- **平板横屏 & 桌面端（宽度 ≥ `1040 dp`）**：自动进入 **3 栏 PC 工作台**（左音乐库 + 中内容区 + 右常驻实时同步歌词面板 + 单行桌面播放器栏）。
 
-1. `android/` Runner 已加入，应用 ID 为 `com.yskj0864.oo_music`；最低 API 24，
-   当前使用 API 36 编译，并启用 `INTERNET`、`WAKE_LOCK` 和前台媒体服务权限。
-2. Android 音频使用 `just_audio`/ExoPlayer，并由 `audio_service` 承载前台服务。
-   应用 UI 与系统媒体控件共享同一播放队列；命令串行化、加载/操作超时和切歌代次
-   隔离均在 `AndroidPlaybackEngine` 中完成。
-3. 手机端 `HomePage` 使用 Drawer、紧凑底栏和单页完整歌词；键盘弹起时隐藏播放器。
-   Android 返回键会先关闭完整播放页、抽屉或弹窗。
-4. MV 复用 `video_player`；下载通过 `oo_music/file_export` 方法通道调用系统
-   Storage Access Framework，不申请广泛存储权限。
-5. 本地歌单仍使用应用私有 SQLite；歌单名称输入控制器由弹窗自身持有，确保输入法
-   收起和路由退场完成前不会被提前释放。
-6. 开发版默认构建 ARM64 debug APK。构建、USB 转发安装和当前限制见
-   [Android 说明](android.md)。
+---
 
-## 当前约束
+## 3. 原生 MethodChannel 约定
 
-- 仓库包含 `macos/`、`windows/` 和 `android/` Runner；Windows 当前目标为 x64，
-  不提供 ARM64 包。
-- Android 悬浮歌词使用系统悬浮窗，需要用户授予“显示在其他应用上层”权限；锁定后需要
-  系统媒体通知作为关闭入口，因此应用也会检查通知权限。桌面歌词快捷键和 Win32/AppKit
-  原生窗口仍只适用于桌面。
-- macOS/Windows 的系统托盘由共享 `DesktopTrayController` 管理；关闭或最小化主窗口时
-  保留播放器和托盘，只有托盘中的显式退出操作会结束进程。
-- Android 自动化与模拟器验证不能替代真机蓝牙、来电打断、锁屏和 OEM 电池策略测试。
-- Android 正式 APK 必须使用固定 release keystore；`debug` 包不能作为可覆盖升级的发布包。
+Flutter 端与 Android Kotlin（`com.xiaoqi.music.MainActivity`）/ iOS Swift（`AppDelegate` / `PipLyricsManager` / `LiveActivityLyricsManager`）统一使用 `xiaoqi_music/*` 通道命名空间：
+
+- `xiaoqi_music/system_volume`：Android 媒体音量读写
+- `xiaoqi_music/file_export`：Android Storage Access Framework 歌曲导出
+- `xiaoqi_music/update_installer`：Android 缓存目录（`xiaoqi-music-updates`）安装器拉起
+- `xiaoqi_music/android_permissions`：Android 通知、悬浮窗与电池优化权限查询与跳转
+- `xiaoqi_music/desktop_lyrics`：Android 悬浮歌词 / iOS 画中画歌词控制
+- `xiaoqi_music/live_activity_lyrics`：iOS 16.1+ 灵动岛与锁屏实时活动歌词更新
+- `xiaoqi_music/app_launcher`：二维码保存相册与拉起外部官方音乐 App
+- `xiaoqi_music/playback_locks`：Android 播放期 Wi-Fi Lock 与切歌过渡 WakeLock
+
+---
+
+## 4. 各平台构建参考
+
+- Windows 详细说明与构建命令见 [windows.md](windows.md)。
+- Android 详细说明、签名门禁与真机覆盖安装见 [android.md](android.md)。
+- macOS Universal `.app` 与 iOS / iPadOS 无签名 `.ipa`（SwiftPM 原生集成，含 `XiaoqiCoreKeepAlive.m` 与 `-Wl,-u,_XiaoqiCore*` 强制链接符号）统一通过仓库根目录 `bash scripts/build-apple-apps.sh 1.0.0` 构建。

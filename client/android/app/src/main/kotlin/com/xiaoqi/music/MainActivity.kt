@@ -1,4 +1,4 @@
-package com.yskj0864.oo_music
+package com.xiaoqi.music
 
 import android.Manifest
 import android.app.Activity
@@ -69,7 +69,7 @@ class MainActivity : AudioServiceActivity() {
         configureAppLauncherChannel(flutterEngine)
         configurePlaybackLocksChannel(flutterEngine)
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oo_music/system_volume")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "xiaoqi_music/system_volume")
             .setMethodCallHandler { call, result ->
                 try {
                     when (call.method) {
@@ -93,7 +93,7 @@ class MainActivity : AudioServiceActivity() {
                     result.error("volume_denied", "Cannot change system media volume", null)
                 }
             }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oo_music/file_export")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "xiaoqi_music/file_export")
             .setMethodCallHandler { call, result ->
                 if (call.method != "saveAs") {
                     result.notImplemented()
@@ -106,9 +106,9 @@ class MainActivity : AudioServiceActivity() {
                         // Restrict reads to the two download locations created
                         // by DownloadService, excluding account DB/cache files.
                         val roots = listOfNotNull(
-                            File(filesDir, "downloads/oo music"),
+                            File(filesDir, "downloads/XiaoQiMusic"),
                             getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-                                ?.let { File(it, "oo music") }
+                                ?.let { File(it, "XiaoQiMusic") }
                         )
                         val allowed = roots.any {
                             file.path.startsWith(it.canonicalPath + File.separator)
@@ -136,7 +136,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     private fun configureUpdateInstallerChannel(flutterEngine: FlutterEngine) {
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oo_music/update_installer")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "xiaoqi_music/update_installer")
             .setMethodCallHandler { call, result ->
                 if (call.method != "installApk") {
                     result.notImplemented()
@@ -149,7 +149,7 @@ class MainActivity : AudioServiceActivity() {
                     result.error("invalid_apk", "Invalid APK path", null)
                     return@setMethodCallHandler
                 }
-                val updateRoot = File(cacheDir, "oo-music-updates").canonicalFile
+                val updateRoot = File(cacheDir, "xiaoqi-music-updates").canonicalFile
                 if (!file.path.startsWith(updateRoot.path + File.separator) || !file.isFile) {
                     result.error("invalid_apk", "APK is outside the update directory", null)
                     return@setMethodCallHandler
@@ -190,7 +190,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     private fun configureAndroidPermissionsChannel(flutterEngine: FlutterEngine) {
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oo_music/android_permissions")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "xiaoqi_music/android_permissions")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "notificationsEnabled" -> {
@@ -258,7 +258,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     private fun configureDesktopLyricsChannel(flutterEngine: FlutterEngine) {
-        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oo_music/desktop_lyrics")
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "xiaoqi_music/desktop_lyrics")
         desktopLyricsChannel = channel
         channel.setMethodCallHandler { call, result ->
             try {
@@ -305,7 +305,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     private fun configureAppLauncherChannel(flutterEngine: FlutterEngine) {
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oo_music/app_launcher")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "xiaoqi_music/app_launcher")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "saveImageToGallery" -> {
@@ -332,7 +332,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     private fun configurePlaybackLocksChannel(flutterEngine: FlutterEngine) {
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "oo_music/playback_locks")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "xiaoqi_music/playback_locks")
             .setMethodCallHandler { call, result ->
                 try {
                     when (call.method) {

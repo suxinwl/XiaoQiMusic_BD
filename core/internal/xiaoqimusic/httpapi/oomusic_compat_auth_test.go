@@ -127,4 +127,21 @@ func TestOOMusicCompatAuthAcceptsMemberAndCrossPlatformAccessKey(t *testing.T) {
 	}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 for mismatched platform on required /api/client/account, got %d (%s)", rec.Code, rec.Body.String())
 	}
+
+	// 9. Primary X-XiaoQi-Music-* headers pass auth identically for both primary & cross-platform fallback gates.
+	if rec := doReq(http.MethodGet, "/music/api/playback?source=netease&song_id=", map[string]string{
+		"X-XiaoQi-Music-Source":          "netease",
+		"X-XiaoQi-Music-Auth-Source":     "qs",
+		"X-XiaoQi-Music-Auth-Account-ID": "qs-user-1001",
+		"X-XiaoQi-Music-Auth-Access-Key": qsAccessKey,
+	}); rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected X-XiaoQi-Music-Auth-* headers to pass auth (400 missing song_id), got %d (%s)", rec.Code, rec.Body.String())
+	}
+	if rec := doReq(http.MethodGet, "/music/api/client/account?source=qs", map[string]string{
+		"X-XiaoQi-Music-Source":     "qs",
+		"X-XiaoQi-Music-Account-ID": "qs-user-1001",
+		"X-XiaoQi-Music-Access-Key": qsAccessKey,
+	}); rec.Code != http.StatusOK {
+		t.Fatalf("expected X-XiaoQi-Music-* primary headers to authenticate /api/client/account (200), got %d (%s)", rec.Code, rec.Body.String())
+	}
 }

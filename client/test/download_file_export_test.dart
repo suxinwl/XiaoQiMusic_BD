@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/platform/download_file_export.dart';
+import 'package:xiaoqi_music/platform/download_file_export.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('oo_music/test_file_export');
+  const channel = MethodChannel('xiaoqi_music/test_file_export');
   const exporter = DownloadFileExport(channel: channel);
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

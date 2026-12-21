@@ -4,7 +4,7 @@ import 'app_platform.dart';
 
 /// Android 系统媒体音量桥接。其他平台返回空值并保持现有播放器音量逻辑。
 abstract final class SystemVolume {
-  static const MethodChannel _channel = MethodChannel('oo_music/system_volume');
+  static const MethodChannel _channel = MethodChannel('xiaoqi_music/system_volume');
 
   static Future<double?> read() async {
     if (AppPlatform.current != AppPlatformKind.android) return null;

@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/models/client_account.dart';
-import 'package:oo_music/models/music_source.dart';
-import 'package:oo_music/models/playlist.dart';
-import 'package:oo_music/storage/local_library_store.dart';
+import 'package:xiaoqi_music/models/client_account.dart';
+import 'package:xiaoqi_music/models/music_source.dart';
+import 'package:xiaoqi_music/models/playlist.dart';
+import 'package:xiaoqi_music/storage/local_library_store.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -419,7 +419,7 @@ void main() {
 
   test('旧版数据库会清空账号和歌单并重建为 v4', () async {
     final tempDirectory = await Directory.systemTemp.createTemp(
-      'oo_music_legacy_reset_',
+      'xiaoqi_music_legacy_reset_',
     );
     final databasePath = '${tempDirectory.path}/legacy.sqlite3';
     _createLegacyDatabase(databasePath);
@@ -619,7 +619,7 @@ void main() {
 
   test('全新数据库直接创建完整 v4 表结构', () async {
     final tempDirectory = await Directory.systemTemp.createTemp(
-      'oo_music_fresh_v4_',
+      'xiaoqi_music_fresh_v4_',
     );
     final databasePath = '${tempDirectory.path}/fresh.sqlite3';
     try {
@@ -666,7 +666,7 @@ void main() {
 
   test('v4 字段结构不匹配时清空旧数据并重建', () async {
     final tempDirectory = await Directory.systemTemp.createTemp(
-      'oo_music_partial_v4_',
+      'xiaoqi_music_partial_v4_',
     );
     final databasePath = '${tempDirectory.path}/partial.sqlite3';
     final database = sqlite3.open(databasePath);
@@ -725,7 +725,7 @@ void main() {
 
   test('拒绝打开高于当前客户端支持版本的数据库', () async {
     final tempDirectory = await Directory.systemTemp.createTemp(
-      'oo_music_future_version_',
+      'xiaoqi_music_future_version_',
     );
     final databasePath = '${tempDirectory.path}/library.sqlite3';
     final database = sqlite3.open(databasePath);
@@ -743,7 +743,7 @@ void main() {
 
   test('SQLite 文件关闭重开后仍保留歌单和播放偏好', () async {
     final tempDirectory = await Directory.systemTemp.createTemp(
-      'oo_music_library_',
+      'xiaoqi_music_library_',
     );
     final databasePath = '${tempDirectory.path}/library.sqlite3';
 
@@ -797,7 +797,7 @@ void main() {
 
   test('一次性迁移旧版默认 320mp3 至 flac，保留 master 及迁移后用户手动选择', () async {
     final tempDirectory = await Directory.systemTemp.createTemp(
-      'oo_music_flac_default_mig_',
+      'xiaoqi_music_flac_default_mig_',
     );
     final databasePath = '${tempDirectory.path}/library.sqlite3';
     try {

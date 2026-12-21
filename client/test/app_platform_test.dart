@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oo_music/api/music_api.dart';
-import 'package:oo_music/platform/app_platform.dart';
+import 'package:xiaoqi_music/api/music_api.dart';
+import 'package:xiaoqi_music/platform/app_platform.dart';
 
 void main() {
   test('Flutter 平台映射到应用平台并区分桌面与移动端', () {
