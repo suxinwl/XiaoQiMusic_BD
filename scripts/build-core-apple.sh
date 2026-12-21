@@ -42,19 +42,38 @@ install_name_tool -id "@rpath/libxiaoqi_core.dylib" "${MAC_OUT_DIR}/libxiaoqi_co
 cp "${TMP_BUILD}/macos/libxiaoqi_core_arm64.h" "${MAC_OUT_DIR}/libxiaoqi_core.h"
 shasum -a 256 "${MAC_OUT_DIR}/libxiaoqi_core.dylib"
 
-echo "[build-core-apple] 2/2 Building iOS arm64 static XCFramework..."
+echo "[build-core-apple] 2/2 Building iOS dual-slice static XCFramework (iphoneos arm64 + iphonesimulator x86_64)..."
 IOS_SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
 IOS_CC="$(xcrun --sdk iphoneos --find clang)"
+SIM_SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+SIM_CC="$(xcrun --sdk iphonesimulator --find clang)"
+
+mkdir -p "${TMP_BUILD}/ios-device/headers" "${TMP_BUILD}/ios-sim/headers"
 
 CGO_ENABLED=1 GOOS=ios GOARCH=arm64 \
   CC="${IOS_CC}" \
-  CGO_CFLAGS="-arch arm64 -isysroot ${IOS_SDK} -miphoneos-version-min=14.0" \
-  CGO_LDFLAGS="-arch arm64 -isysroot ${IOS_SDK} -miphoneos-version-min=14.0" \
+  CGO_CFLAGS="-arch arm64 -isysroot ${IOS_SDK} -miphoneos-version-min=15.0" \
+  CGO_LDFLAGS="-arch arm64 -isysroot ${IOS_SDK} -miphoneos-version-min=15.0" \
   go build -trimpath -ldflags "-s -w" -buildmode=c-archive \
-  -o "${TMP_BUILD}/ios/libxiaoqi_core.a" ./bridge
+  -o "${TMP_BUILD}/ios-device/libxiaoqi_core.a" ./bridge
 
-cp "${TMP_BUILD}/ios/libxiaoqi_core.h" "${TMP_BUILD}/ios/headers/xiaoqi_core.h"
-cat > "${TMP_BUILD}/ios/headers/module.modulemap" <<'EOF'
+cp "${TMP_BUILD}/ios-device/libxiaoqi_core.h" "${TMP_BUILD}/ios-device/headers/xiaoqi_core.h"
+cat > "${TMP_BUILD}/ios-device/headers/module.modulemap" <<'EOF'
+module XiaoqiCore {
+    header "xiaoqi_core.h"
+    export *
+}
+EOF
+
+CGO_ENABLED=1 GOOS=ios GOARCH=amd64 \
+  CC="${SIM_CC}" \
+  CGO_CFLAGS="-arch x86_64 -isysroot ${SIM_SDK} -mios-simulator-version-min=15.0" \
+  CGO_LDFLAGS="-arch x86_64 -isysroot ${SIM_SDK} -mios-simulator-version-min=15.0" \
+  go build -trimpath -ldflags "-s -w" -buildmode=c-archive \
+  -o "${TMP_BUILD}/ios-sim/libxiaoqi_core.a" ./bridge
+
+cp "${TMP_BUILD}/ios-sim/libxiaoqi_core.h" "${TMP_BUILD}/ios-sim/headers/xiaoqi_core.h"
+cat > "${TMP_BUILD}/ios-sim/headers/module.modulemap" <<'EOF'
 module XiaoqiCore {
     header "xiaoqi_core.h"
     export *
@@ -63,9 +82,11 @@ EOF
 
 rm -rf "${IOS_OUT_DIR}/XiaoqiCore.xcframework"
 xcodebuild -create-xcframework \
-  -library "${TMP_BUILD}/ios/libxiaoqi_core.a" \
-  -headers "${TMP_BUILD}/ios/headers" \
+  -library "${TMP_BUILD}/ios-device/libxiaoqi_core.a" \
+  -headers "${TMP_BUILD}/ios-device/headers" \
+  -library "${TMP_BUILD}/ios-sim/libxiaoqi_core.a" \
+  -headers "${TMP_BUILD}/ios-sim/headers" \
   -output "${IOS_OUT_DIR}/XiaoqiCore.xcframework"
 
 echo "[build-core-apple] OK: ${IOS_OUT_DIR}/XiaoqiCore.xcframework"
-shasum -a 256 "${TMP_BUILD}/ios/libxiaoqi_core.a"
+shasum -a 256 "${TMP_BUILD}/ios-device/libxiaoqi_core.a" "${TMP_BUILD}/ios-sim/libxiaoqi_core.a"
