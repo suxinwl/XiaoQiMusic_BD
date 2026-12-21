@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Official default endpoints use HTTPS; cleartext is permitted so users can
+         connect directly to local NAS/LAN deployments (e.g. http://10.10.1.11:5320). -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

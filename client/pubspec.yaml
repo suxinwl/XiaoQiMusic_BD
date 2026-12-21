@@ -1,0 +1,44 @@
+name: oo_music
+description: "小柒音乐·本地版（iOS / Android / macOS / Windows）——内置零服务器 Go 音乐引擎、六平台号池与全原生后台配置中心。"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.6.0
+  audioplayers: ^6.8.1
+  just_audio: ^0.10.5
+  audio_service: ^0.18.18
+  audio_session: ^0.2.2
+  ffi: ^2.2.0
+  file_picker: ^13.6.3
+  path_provider: ^2.1.6
+  sqlite3: ^3.8.0
+  video_player: ^2.11.1
+  package_info_plus: ^10.2.2
+
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        macos: system
+        ios: system
+        linux: system
+        default: sqlite3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/xiaoqi-music-icon.png

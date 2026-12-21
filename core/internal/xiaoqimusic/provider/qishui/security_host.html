@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Suxin Music Qishui Security Host</title>
+  <script src="/assets/sdk-glue.js"></script>
+  <script>
+    window._SdkGlueInit({
+      self: { aid: 386088, pageId: 24554 },
+      bdms: {
+        aid: 386088,
+        paths: ['/passport', '/passport/web'],
+      },
+    });
+
+    window.suxinXHR = function (spec) {
+      return new Promise(function (resolve, reject) {
+        var xhr = new XMLHttpRequest();
+        xhr.open(String(spec.method || 'GET').toUpperCase(), String(spec.url || ''), true);
+        xhr.withCredentials = true;
+        xhr.timeout = Number(spec.timeout || 25000);
+        var hdrs = spec.headers || {};
+        Object.keys(hdrs).forEach(function (k) {
+          if (/^(cookie|host|origin|referer|user-agent|content-length)$/i.test(k)) return;
+          try { xhr.setRequestHeader(k, String(hdrs[k])); } catch (_) {}
+        });
+        xhr.onload = function () {
+          resolve({
+            status: xhr.status,
+            body: xhr.responseText || '',
+            responseURL: xhr.responseURL || String(spec.url || ''),
+            headers: xhr.getAllResponseHeaders() || '',
+          });
+        };
+        xhr.onerror = function () { reject(new Error('xhr network error')); };
+        xhr.ontimeout = function () { reject(new Error('xhr timeout')); };
+        xhr.send(spec.body == null ? null : String(spec.body));
+      });
+    };
+  </script>
+</head>
+<body>ok</body>
+</html>

@@ -1,0 +1,4 @@
+// Application-level settings for the Runner target.
+PRODUCT_NAME = XiaoQiMusicLocal
+PRODUCT_BUNDLE_IDENTIFIER = com.xiaoqi.music
+PRODUCT_COPYRIGHT = Copyright © 2026 com.xiaoqi. All rights reserved.

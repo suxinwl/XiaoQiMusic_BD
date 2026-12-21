@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-21T13:45:00+08:00",
+  "description": "小柒音乐·本地版 六平台零 JS 声明式 HTTP 音源预设（同步自线上 20M 云服务器健康节点，不含任何私密密钥）",
+  "sources": [
+    {
+      "key": "kw-nmobi",
+      "name": "酷我官方直连无损（nmobi）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://nmobi.kuwo.cn",
+      "platforms": ["kw"],
+      "allowedDomains": ["nmobi.kuwo.cn"],
+      "priority": 10,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayerhd_ar_4.3.0.8_tianbao_T1A_qirui.apk&type=convert_url_with_sign&rid={songId}&br={mappedQuality}",
+        "qualityMap": {
+          "128k": "128kmp3",
+          "192k": "192kmp3",
+          "320k": "320kmp3",
+          "flac": "2000kflac",
+          "flac24bit": "2000kflac",
+          "hires": "2000kflac"
+        },
+        "responseUrlPath": "data.url,url",
+        "responseCodePath": "code",
+        "successCode": "200"
+      }
+    },
+    {
+      "key": "tx-vkeys",
+      "name": "落月 QQ 音乐 V2 高速源（vkeys）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://api.vkeys.cn",
+      "platforms": ["tx"],
+      "allowedDomains": ["api.vkeys.cn"],
+      "priority": 20,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://api.vkeys.cn/v2/music/tencent?id={numericId}&quality={mappedQuality}",
+        "qualityMap": {
+          "128k": "4",
+          "192k": "6",
+          "320k": "8",
+          "flac": "10",
+          "flac24bit": "11",
+          "hires": "11"
+        },
+        "responseUrlPath": "data.url,url",
+        "responseCodePath": "code",
+        "successCode": "200"
+      }
+    },
+    {
+      "key": "tx-xunhuisi",
+      "name": "寻回思 QQ 音乐 VIP 源（xunhuisi）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://api.xunhuisi.store",
+      "platforms": ["tx"],
+      "allowedDomains": ["api.xunhuisi.store"],
+      "priority": 25,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://api.xunhuisi.store/API/QQMusic/Song.php?mid={mid}&type=json",
+        "responseUrlPath": "music_url,url,data.url",
+        "responseCodePath": "code",
+        "successCode": "200"
+      }
+    },
+    {
+      "key": "wy-vkeys",
+      "name": "落月网易云 V2 无损源（vkeys）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://api.vkeys.cn",
+      "platforms": ["wy"],
+      "allowedDomains": ["api.vkeys.cn"],
+      "priority": 30,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://api.vkeys.cn/v2/music/netease?id={songId}&quality={mappedQuality}",
+        "qualityMap": {
+          "128k": "2",
+          "192k": "3",
+          "320k": "4",
+          "flac": "5",
+          "flac24bit": "6",
+          "hires": "6"
+        },
+        "responseUrlPath": "data.url,url",
+        "responseCodePath": "code",
+        "successCode": "200"
+      }
+    },
+    {
+      "key": "wy-gdstudio",
+      "name": "GD音乐台网易云无损源（gdstudio）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://music-api.gdstudio.xyz",
+      "platforms": ["wy"],
+      "allowedDomains": ["music-api.gdstudio.xyz"],
+      "priority": 35,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://music-api.gdstudio.xyz/api.php?types=url&source=netease&id={songId}&br={mappedQuality}",
+        "qualityMap": {
+          "128k": "128",
+          "192k": "192",
+          "320k": "320",
+          "flac": "740",
+          "flac24bit": "999",
+          "hires": "999"
+        },
+        "responseUrlPath": "url,data.url"
+      }
+    },
+    {
+      "key": "kg-wy-qijieya",
+      "name": "祈杰 Meting 聚合源（酷狗/网易云）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://api.qijieya.cn",
+      "platforms": ["kg", "wy"],
+      "allowedDomains": ["api.qijieya.cn"],
+      "priority": 40,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://api.qijieya.cn/meting/?type=url&server={source}&id={songId}",
+        "sourceMap": {
+          "kg": "kugou",
+          "wy": "netease"
+        },
+        "responseUrlPath": "redirect,url,data.url"
+      }
+    },
+    {
+      "key": "wy-xunhuisi",
+      "name": "巡回寺网易云解析源（xunhuisi）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://api.xunhuisi.store",
+      "platforms": ["wy"],
+      "allowedDomains": ["api.xunhuisi.store"],
+      "priority": 45,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://api.xunhuisi.store/API/NetEaseMusic/Song.php?id={songId}&type=json",
+        "responseUrlPath": "music_url,url,data.url",
+        "responseCodePath": "code",
+        "successCode": "200"
+      }
+    },
+    {
+      "key": "wy-injahow",
+      "name": "Injahow Meting 网易云高速源",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://api.injahow.cn",
+      "platforms": ["wy"],
+      "allowedDomains": ["api.injahow.cn"],
+      "priority": 50,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://api.injahow.cn/meting/?type=url&server=netease&id={songId}",
+        "responseUrlPath": "redirect,url,data.url"
+      }
+    },
+    {
+      "key": "kg-m-kugou",
+      "name": "酷狗官方直连解析源（m.kugou.com）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://m.kugou.com",
+      "platforms": ["kg"],
+      "allowedDomains": ["m.kugou.com"],
+      "priority": 60,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://m.kugou.com/app/i/getSongInfo.php?cmd=playInfo&hash={hash}",
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15"
+        },
+        "responseUrlPath": "url,backup_url.0"
+      }
+    },
+    {
+      "key": "mg-app-c",
+      "name": "咪咕官方 PC 直连音源（app.c.nf.migu.cn）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://app.c.nf.migu.cn",
+      "platforms": ["mg"],
+      "allowedDomains": ["app.c.nf.migu.cn"],
+      "priority": 70,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://app.c.nf.migu.cn/MIGUM3.0/strategy/pc/listen/v1.0?copyrightId={copyrightId}&contentId={contentId}&resourceType=2&toneFlag={mappedQuality}",
+        "headers": {
+          "Referer": "https://music.migu.cn/",
+          "channel": "0146921"
+        },
+        "qualityMap": {
+          "128k": "PQ",
+          "192k": "PQ",
+          "320k": "HQ",
+          "flac": "SQ",
+          "flac24bit": "ZQ",
+          "hires": "ZQ"
+        },
+        "responseUrlPath": "data.url,url",
+        "responseCodePath": "code",
+        "successCode": "000000"
+      }
+    },
+    {
+      "key": "mg-app-pd",
+      "name": "咪咕官方音频策略直链（app.pd.nf.migu.cn）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://app.pd.nf.migu.cn",
+      "platforms": ["mg"],
+      "allowedDomains": ["app.pd.nf.migu.cn"],
+      "priority": 75,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://app.pd.nf.migu.cn/MIGUM2.0/v1.0/content/sub/listenSong.do?toneFlag={mappedQuality}&netType=00&userId=15548614588710179085069&ua=Android_migu&version=5.1&copyrightId={copyrightId}&contentId={contentId}&resourceType=2&channel=0",
+        "headers": {
+          "Referer": "https://music.migu.cn/"
+        },
+        "qualityMap": {
+          "128k": "PQ",
+          "192k": "PQ",
+          "320k": "PQ",
+          "flac": "PQ",
+          "flac24bit": "PQ",
+          "hires": "PQ"
+        },
+        "responseUrlPath": "redirect,data.url,url"
+      }
+    },
+    {
+      "key": "qs-beta-luna",
+      "name": "汽水音乐官方直连源（beta-luna）",
+      "kind": "http_template",
+      "mode": "playback_only",
+      "baseUrl": "https://beta-luna.douyin.com",
+      "platforms": ["qs"],
+      "allowedDomains": ["beta-luna.douyin.com"],
+      "priority": 80,
+      "enabled": true,
+      "timeoutMs": 6000,
+      "proxyGroup": "source",
+      "template": {
+        "method": "GET",
+        "urlTemplate": "https://beta-luna.douyin.com/luna/h5/seo_track?track_id={songId}",
+        "headers": {
+          "Referer": "https://music.douyin.com/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+        },
+        "responseUrlPath": "track_player.video_model.video_list.*.main_url,track_player.video_model.video_list.*.backup_url"
+      }
+    }
+  ]
+}
