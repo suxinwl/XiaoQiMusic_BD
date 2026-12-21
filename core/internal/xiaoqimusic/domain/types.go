@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// Canonical platform codes shared across oo-music, lxserver, and Suxin Music.
+// Canonical platform codes shared across XiaoQiMusic, lxserver, and local core.
 const (
 	SourceTX = "tx" // QQ Music (alias: qq)
 	SourceWY = "wy" // NetEase Cloud Music (alias: netease)
@@ -49,8 +49,8 @@ func IsValidSource(raw string) bool {
 	}
 }
 
-// ToOOMusicSource converts canonical source back to oo-music Flutter client names.
-func ToOOMusicSource(raw string) string {
+// ToClientSource converts canonical source back to XiaoQiMusic Flutter client names.
+func ToClientSource(raw string) string {
 	switch NormalizeSource(raw) {
 	case SourceTX:
 		return "qq"
@@ -95,7 +95,7 @@ var QualityOrder = []string{
 	"96aac",
 }
 
-// NormalizeQuality harmonizes oo-music and lxserver quality tokens.
+// NormalizeQuality harmonizes XiaoQiMusic client and lxserver quality tokens.
 func NormalizeQuality(raw string) string {
 	switch strings.ToLower(strings.TrimSpace(raw)) {
 	case "", "standard", "128mp3", "128k", "128":
@@ -123,8 +123,8 @@ func NormalizeQuality(raw string) string {
 	}
 }
 
-// ToOOMusicQuality converts canonical quality to oo-music Flutter client identifiers.
-func ToOOMusicQuality(raw string) string {
+// ToClientQuality converts canonical quality to XiaoQiMusic Flutter client identifiers.
+func ToClientQuality(raw string) string {
 	switch NormalizeQuality(raw) {
 	case "master", "atmos_plus", "atmos", "hires":
 		return "master"

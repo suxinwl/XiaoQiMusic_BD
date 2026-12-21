@@ -1,4 +1,4 @@
-package oomusic
+package qqsdk
 
 // session contains the QQ Music web credentials used to build the common
 // request fields and Cookie header. Values are intentionally unexported.

@@ -10,7 +10,7 @@ import (
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
 )
 
-func TestOOMusicCompatAuthAcceptsMemberAndCrossPlatformAccessKey(t *testing.T) {
+func TestClientAPIAuthAcceptsMemberAndCrossPlatformAccessKey(t *testing.T) {
 	srv, st := setupTestAPI(t)
 	ctx := context.Background()
 
@@ -82,31 +82,31 @@ func TestOOMusicCompatAuthAcceptsMemberAndCrossPlatformAccessKey(t *testing.T) {
 		t.Fatalf("expected valid member token to pass /api/search auth (400 empty q), got %d (%s)", rec.Code, rec.Body.String())
 	}
 
-	// 5. Qishui AccessKey passes auth when querying NetEase playback (with X-OO-Music-Auth-Source: qs).
+	// 5. Qishui AccessKey passes auth when querying NetEase playback (with X-XiaoQi-Music-Auth-Source: qs).
 	if rec := doReq(http.MethodGet, "/music/api/playback?source=netease&song_id=", map[string]string{
-		"X-OO-Music-Source":      "netease",
-		"X-OO-Music-Auth-Source": "qs",
-		"X-OO-Music-Account-ID":  "qs-user-1001",
-		"X-OO-Music-Access-Key":  qsAccessKey,
+		"X-XiaoQi-Music-Source":      "netease",
+		"X-XiaoQi-Music-Auth-Source": "qs",
+		"X-XiaoQi-Music-Account-ID":  "qs-user-1001",
+		"X-XiaoQi-Music-Access-Key":  qsAccessKey,
 	}); rec.Code != http.StatusBadRequest {
 		t.Fatalf("expected cross-platform qs access key to pass auth (400 missing song_id), got %d (%s)", rec.Code, rec.Body.String())
 	}
 
-	// 5b. Fallback X-OO-Music-Auth-* headers pass auth without spoofing target-platform headers.
+	// 5b. Fallback X-XiaoQi-Music-Auth-* headers pass auth without spoofing target-platform headers.
 	if rec := doReq(http.MethodGet, "/music/api/playback?source=netease&song_id=", map[string]string{
-		"X-OO-Music-Source":          "netease",
-		"X-OO-Music-Auth-Source":     "qs",
-		"X-OO-Music-Auth-Account-ID": "qs-user-1001",
-		"X-OO-Music-Auth-Access-Key": qsAccessKey,
+		"X-XiaoQi-Music-Source":          "netease",
+		"X-XiaoQi-Music-Auth-Source":     "qs",
+		"X-XiaoQi-Music-Auth-Account-ID": "qs-user-1001",
+		"X-XiaoQi-Music-Auth-Access-Key": qsAccessKey,
 	}); rec.Code != http.StatusBadRequest {
-		t.Fatalf("expected fallback X-OO-Music-Auth-* headers to pass auth (400 missing song_id), got %d (%s)", rec.Code, rec.Body.String())
+		t.Fatalf("expected fallback X-XiaoQi-Music-Auth-* headers to pass auth (400 missing song_id), got %d (%s)", rec.Code, rec.Body.String())
 	}
 
-	// 6. Legacy client sending X-OO-Music-Source: qs with ?source=all also passes auth!
+	// 6. Legacy client sending X-XiaoQi-Music-Source: qs with ?source=all also passes auth!
 	if rec := doReq(http.MethodGet, "/music/api/search?source=all&q=", map[string]string{
-		"X-OO-Music-Source":     "qs",
-		"X-OO-Music-Account-ID": "qs-user-1001",
-		"X-OO-Music-Access-Key": qsAccessKey,
+		"X-XiaoQi-Music-Source":     "qs",
+		"X-XiaoQi-Music-Account-ID": "qs-user-1001",
+		"X-XiaoQi-Music-Access-Key": qsAccessKey,
 	}); rec.Code != http.StatusBadRequest {
 		t.Fatalf("expected legacy qs header with ?source=all to pass auth (400 empty q), got %d (%s)", rec.Code, rec.Body.String())
 	}
@@ -120,10 +120,10 @@ func TestOOMusicCompatAuthAcceptsMemberAndCrossPlatformAccessKey(t *testing.T) {
 
 	// 8. Account-specific endpoint (/api/client/account?source=netease) MUST NOT accept Qishui AccessKey.
 	if rec := doReq(http.MethodGet, "/music/api/client/account?source=netease", map[string]string{
-		"X-OO-Music-Source":      "netease",
-		"X-OO-Music-Auth-Source": "qs",
-		"X-OO-Music-Account-ID":  "qs-user-1001",
-		"X-OO-Music-Access-Key":  qsAccessKey,
+		"X-XiaoQi-Music-Source":      "netease",
+		"X-XiaoQi-Music-Auth-Source": "qs",
+		"X-XiaoQi-Music-Account-ID":  "qs-user-1001",
+		"X-XiaoQi-Music-Access-Key":  qsAccessKey,
 	}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 for mismatched platform on required /api/client/account, got %d (%s)", rec.Code, rec.Body.String())
 	}

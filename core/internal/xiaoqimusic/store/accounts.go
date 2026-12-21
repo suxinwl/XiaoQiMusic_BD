@@ -139,7 +139,7 @@ func (st *Store) GetPoolAccountByKey(ctx context.Context, source, accountID stri
 	return st.scanPoolAccount(row)
 }
 
-// VerifyClientAccessKey authenticates an oo-music Flutter client using (source, accountId, accessKey).
+// VerifyClientAccessKey authenticates an XiaoQiMusic Flutter client using (source, accountId, accessKey).
 func (st *Store) VerifyClientAccessKey(ctx context.Context, source, accountID, accessKey string) (PoolAccount, bool, error) {
 	acc, err := st.GetPoolAccountByKey(ctx, source, accountID)
 	if err != nil {
@@ -158,7 +158,7 @@ func (st *Store) VerifyClientAccessKey(ctx context.Context, source, accountID, a
 	return acc, true, nil
 }
 
-// VerifyAnySourceClientAccessKey authenticates an oo-music Flutter client across
+// VerifyAnySourceClientAccessKey authenticates an XiaoQiMusic Flutter client across
 // any music platform (used for policy-controlled media endpoints when a user has
 // bound at least one platform account and searches source=all or plays another source).
 func (st *Store) VerifyAnySourceClientAccessKey(ctx context.Context, accountID, accessKey string) (PoolAccount, bool, error) {

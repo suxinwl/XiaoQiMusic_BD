@@ -13,7 +13,7 @@ import (
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/domain"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/media"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider"
-	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic"
+	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
 )
 
@@ -35,23 +35,23 @@ func openRegistryTestStore(t *testing.T) *store.Store {
 func TestRegistryCoversAllSixPlatformsInPoolFallback(t *testing.T) {
 	st := openRegistryTestStore(t)
 	netPool := media.NewTransportPool(store.ProxyConfig{})
-	ooPool, err := oomusic.NewPool(st, netPool, nil)
+	accountPool, err := accountpool.NewPool(st, netPool, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	reg := NewRegistry(st, netPool, ooPool, nil)
+	reg := NewRegistry(st, netPool, accountPool, nil)
 	provs := reg.PlaybackProviders(context.Background())
 
 	for _, src := range []string{"tx", "wy", "kw", "kg", "mg", "qs"} {
 		found := false
 		for _, p := range provs {
-			if p.Tier() == "oomusic" && p.SupportsSource(src) {
+			if p.Tier() == "account_pool" && p.SupportsSource(src) {
 				found = true
 				break
 			}
 		}
 		if !found {
-			t.Fatalf("expected pool fallback PlaybackProvider (tier=oomusic) for platform %s", src)
+			t.Fatalf("expected pool fallback PlaybackProvider (tier=account_pool) for platform %s", src)
 		}
 	}
 }

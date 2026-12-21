@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// AppRelease stores oo-music Flutter client release metadata & mirror URLs.
+// AppRelease stores XiaoQiMusic Flutter client release metadata & mirror URLs.
 type AppRelease struct {
 	ID          int64    `json:"id"`
 	Platform    string   `json:"platform"` // macos | windows | android

@@ -70,7 +70,7 @@ func TestStoreAccountsPlaylistsMembersAndLogs(t *testing.T) {
 		t.Fatalf("expected safe zero_js_first defaults, got %+v err=%v", cfg, err)
 	}
 	// Simulate legacy untouched DB row (old default order without playbackPriorityPolicy) -> auto-migrates to zero_js_first.
-	_, err = st.DB().ExecContext(ctx, `INSERT INTO suxin_music_settings (setting_key, setting_value, updated_at) VALUES ('plugin_settings', '{"providerOrder":["oomusic","http_template","lx_sandbox","lxserver"]}', 1)`)
+	_, err = st.DB().ExecContext(ctx, `INSERT INTO suxin_music_settings (setting_key, setting_value, updated_at) VALUES ('plugin_settings', '{"providerOrder":["account_pool","http_template","lx_sandbox","lxserver"]}', 1)`)
 	if err != nil {
 		t.Fatalf("insert legacy settings: %v", err)
 	}
@@ -156,7 +156,7 @@ func TestStoreAccountsPlaylistsMembersAndLogs(t *testing.T) {
 	// 5. Resolve telemetry overview.
 	_ = st.InsertResolveLog(ctx, ResolveLog{
 		Source: "tx", TrackID: "1001", TrackName: "晴天",
-		RequestedQuality: "flac", ResolvedProvider: "oomusic", ResolvedSource: "tx", ResolvedQuality: "flac",
+		RequestedQuality: "flac", ResolvedProvider: "account_pool", ResolvedSource: "tx", ResolvedQuality: "flac",
 		Success: true, LatencyMs: 120,
 	})
 	ov, err := st.GetResolveOverview(ctx)

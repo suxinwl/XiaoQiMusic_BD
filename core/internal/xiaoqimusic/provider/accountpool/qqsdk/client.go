@@ -1,11 +1,11 @@
-package oomusic
+package qqsdk
 
 import (
 	"fmt"
 	"net/http"
 	"net/url"
 
-	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/qqsdk/internal/signer"
+	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/qqsdk/internal/signer"
 )
 
 // Client 是并发安全的 QQ 音乐接口客户端。

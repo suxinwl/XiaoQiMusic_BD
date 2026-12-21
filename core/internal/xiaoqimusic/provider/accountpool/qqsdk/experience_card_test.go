@@ -1,4 +1,4 @@
-package oomusic
+package qqsdk
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	qqcrypto "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/qqsdk/internal/crypto"
+	qqcrypto "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/qqsdk/internal/crypto"
 )
 
 func TestParseExperienceCardLink(t *testing.T) {

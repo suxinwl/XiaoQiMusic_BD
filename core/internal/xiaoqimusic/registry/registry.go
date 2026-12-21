@@ -18,7 +18,7 @@ import (
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/lxsandbox"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/lxserver"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/migu"
-	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic"
+	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/qishui"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
 )
@@ -71,7 +71,7 @@ type CookieBindInput struct {
 type Registry struct {
 	st        *store.Store
 	netPool   *media.TransportPool
-	ooPool    *oomusic.Pool
+	accountPool    *accountpool.Pool
 	kwClient  *kuwo.Client
 	kgClient  *kugou.Client
 	mgClient  *migu.Client
@@ -86,11 +86,11 @@ type Registry struct {
 	kgDailyClaimedDay map[int64]string
 }
 
-func NewRegistry(st *store.Store, netPool *media.TransportPool, ooPool *oomusic.Pool, lxSandbox *lxsandbox.Manager) *Registry {
+func NewRegistry(st *store.Store, netPool *media.TransportPool, accountPool *accountpool.Pool, lxSandbox *lxsandbox.Manager) *Registry {
 	reg := &Registry{
 		st:                st,
 		netPool:           netPool,
-		ooPool:            ooPool,
+		accountPool:            accountPool,
 		kwClient:          kuwo.New(netPool),
 		kgClient:          kugou.New(netPool),
 		mgClient:          migu.New(netPool),
@@ -127,9 +127,9 @@ func NewRegistry(st *store.Store, netPool *media.TransportPool, ooPool *oomusic.
 		return reg.qsClient.ResolvePlaybackWithAccount(ctx, track, quality, rawCred)
 	}, reg.RefreshAccount)
 
-	if ooPool != nil {
-		ooPool.SetExtraAccountRefresher(reg.refreshExtraAccount)
-		ooPool.SetPeriodicMaintenanceHook(reg.RunKugouAutoDailyVIP)
+	if accountPool != nil {
+		accountPool.SetExtraAccountRefresher(reg.refreshExtraAccount)
+		accountPool.SetPeriodicMaintenanceHook(reg.RunKugouAutoDailyVIP)
 	}
 	return reg
 }
@@ -289,7 +289,7 @@ func (r *Registry) RunKugouAutoDailyVIP(ctx context.Context) {
 	}
 }
 
-func (r *Registry) OOPool() *oomusic.Pool         { return r.ooPool }
+func (r *Registry) AccountPool() *accountpool.Pool         { return r.accountPool }
 func (r *Registry) Kuwo() *kuwo.Client            { return r.kwClient }
 func (r *Registry) Kugou() *kugou.Client          { return r.kgClient }
 func (r *Registry) Migu() *migu.Client            { return r.mgClient }
@@ -300,45 +300,45 @@ func (r *Registry) LXSandbox() *lxsandbox.Manager { return r.lxSandbox }
 // Six-Platform QR Login, SMS/Password Login, Cookie Bind, Health Check & Playlists
 // =============================================================================
 
-func (r *Registry) StartQRSession(ctx context.Context, source string) (oomusic.QRSessionView, error) {
+func (r *Registry) StartQRSession(ctx context.Context, source string) (accountpool.QRSessionView, error) {
 	return r.StartQRSessionWithMode(ctx, source, "")
 }
 
 // StartQRSessionWithMode initiates a platform QR login session; for Kugou (kg),
 // mode="standard" uses standard Kugou (appid=1005) while default/mode="lite" uses Kugou Concept/Lite (appid=3116).
-func (r *Registry) StartQRSessionWithMode(ctx context.Context, source, mode string) (oomusic.QRSessionView, error) {
+func (r *Registry) StartQRSessionWithMode(ctx context.Context, source, mode string) (accountpool.QRSessionView, error) {
 	norm := domain.NormalizeSource(source)
 	switch norm {
 	case domain.SourceTX, domain.SourceWY:
-		if r.ooPool == nil {
-			return oomusic.QRSessionView{}, errors.New("账号池服务未初始化")
+		if r.accountPool == nil {
+			return accountpool.QRSessionView{}, errors.New("账号池服务未初始化")
 		}
-		return r.ooPool.StartQRSession(ctx, norm)
+		return r.accountPool.StartQRSession(ctx, norm)
 	case domain.SourceKG:
 		lite := !strings.EqualFold(strings.TrimSpace(mode), "standard") && strings.TrimSpace(mode) != "1005"
 		sess, err := r.kgClient.StartQRLoginWithMode(ctx, lite)
 		if err != nil {
-			return oomusic.QRSessionView{}, err
+			return accountpool.QRSessionView{}, err
 		}
-		return oomusic.QRSessionView{
+		return accountpool.QRSessionView{
 			SessionID: sess.ID, Source: domain.SourceKG, Status: sess.Status,
 			Message: sess.Message, QRURL: sess.QRURL, ExpiresAt: sess.ExpiresAt,
 		}, nil
 	case domain.SourceQS:
 		sess, err := r.qsClient.StartQRLogin(ctx)
 		if err != nil {
-			return oomusic.QRSessionView{}, err
+			return accountpool.QRSessionView{}, err
 		}
-		return oomusic.QRSessionView{
+		return accountpool.QRSessionView{
 			SessionID: sess.ID, Source: domain.SourceQS, Status: sess.Status,
 			Message: sess.Message, QRURL: sess.QRURL, ExpiresAt: sess.ExpiresAt,
 		}, nil
 	case domain.SourceMG:
-		return oomusic.QRSessionView{}, errors.New("咪咕音乐官方 v5 网页端已移除扫码登录，请使用「短信验证码 / 账号密码 / Cookie(pacmtoken)」登录")
+		return accountpool.QRSessionView{}, errors.New("咪咕音乐官方 v5 网页端已移除扫码登录，请使用「短信验证码 / 账号密码 / Cookie(pacmtoken)」登录")
 	case domain.SourceKW:
-		return oomusic.QRSessionView{}, errors.New("酷我音乐官方网页端不提供 App 扫码，请使用「短信验证码 / 账号密码 / Cookie」登录")
+		return accountpool.QRSessionView{}, errors.New("酷我音乐官方网页端不提供 App 扫码，请使用「短信验证码 / 账号密码 / Cookie」登录")
 	default:
-		return oomusic.QRSessionView{}, fmt.Errorf("不支持的平台: %s", source)
+		return accountpool.QRSessionView{}, fmt.Errorf("不支持的平台: %s", source)
 	}
 }
 
@@ -352,7 +352,7 @@ func (r *Registry) GetQRImage(source, sessionID string) ([]byte, error) {
 	case domain.SourceMG:
 		return nil, errors.New("咪咕音乐官方已移除扫码登录，请使用短信验证码、账号密码或 Cookie/pacmtoken 登录")
 	default:
-		return r.ooPool.GetQRImage(norm, sessionID)
+		return r.accountPool.GetQRImage(norm, sessionID)
 	}
 }
 
@@ -368,21 +368,21 @@ func (r *Registry) CancelQRSession(source, sessionID string) error {
 	case domain.SourceMG:
 		return nil
 	default:
-		return r.ooPool.CancelQRSession(norm, sessionID)
+		return r.accountPool.CancelQRSession(norm, sessionID)
 	}
 }
 
-func (r *Registry) PollQRSession(ctx context.Context, source, sessionID string, addToPool bool, ownerMemberID int64) (oomusic.QRSessionView, error) {
+func (r *Registry) PollQRSession(ctx context.Context, source, sessionID string, addToPool bool, ownerMemberID int64) (accountpool.QRSessionView, error) {
 	norm := domain.NormalizeSource(source)
 	switch norm {
 	case domain.SourceTX, domain.SourceWY:
-		return r.ooPool.PollQRSession(ctx, norm, sessionID, addToPool, ownerMemberID)
+		return r.accountPool.PollQRSession(ctx, norm, sessionID, addToPool, ownerMemberID)
 	case domain.SourceKG:
 		sess, err := r.kgClient.PollQRLogin(ctx, sessionID)
 		if err != nil {
-			return oomusic.QRSessionView{}, err
+			return accountpool.QRSessionView{}, err
 		}
-		view := oomusic.QRSessionView{
+		view := accountpool.QRSessionView{
 			SessionID: sess.ID, Source: domain.SourceKG, Status: sess.Status,
 			Message: sess.Message, QRURL: sess.QRURL, ExpiresAt: sess.ExpiresAt,
 		}
@@ -415,7 +415,7 @@ func (r *Registry) PollQRSession(ctx context.Context, source, sessionID string, 
 				LastCheckedAt: time.Now().Unix(), LastRefreshedAt: time.Now().Unix(),
 			}, true)
 			if err != nil {
-				return oomusic.QRSessionView{}, err
+				return accountpool.QRSessionView{}, err
 			}
 			view.AccountID = saved.AccountID
 			view.AccessKey = rawKey
@@ -427,9 +427,9 @@ func (r *Registry) PollQRSession(ctx context.Context, source, sessionID string, 
 	case domain.SourceQS:
 		sess, err := r.qsClient.PollQRLogin(ctx, sessionID)
 		if err != nil {
-			return oomusic.QRSessionView{}, err
+			return accountpool.QRSessionView{}, err
 		}
-		view := oomusic.QRSessionView{
+		view := accountpool.QRSessionView{
 			SessionID: sess.ID, Source: domain.SourceQS, Status: sess.Status,
 			Message: sess.Message, QRURL: sess.QRURL, ExpiresAt: sess.ExpiresAt,
 		}
@@ -458,7 +458,7 @@ func (r *Registry) PollQRSession(ctx context.Context, source, sessionID string, 
 				LastCheckedAt: time.Now().Unix(), LastRefreshedAt: time.Now().Unix(),
 			}, true)
 			if err != nil {
-				return oomusic.QRSessionView{}, err
+				return accountpool.QRSessionView{}, err
 			}
 			view.AccountID = saved.AccountID
 			view.AccessKey = rawKey
@@ -468,9 +468,9 @@ func (r *Registry) PollQRSession(ctx context.Context, source, sessionID string, 
 		}
 		return view, nil
 	case domain.SourceMG:
-		return oomusic.QRSessionView{}, errors.New("咪咕音乐官方已移除扫码登录，请改用短信验证码、账号密码或 Cookie/pacmtoken 登录")
+		return accountpool.QRSessionView{}, errors.New("咪咕音乐官方已移除扫码登录，请改用短信验证码、账号密码或 Cookie/pacmtoken 登录")
 	default:
-		return oomusic.QRSessionView{}, fmt.Errorf("平台 %s 不支持扫码登录", source)
+		return accountpool.QRSessionView{}, fmt.Errorf("平台 %s 不支持扫码登录", source)
 	}
 }
 
@@ -511,10 +511,10 @@ func (r *Registry) LoginKugouSMSWithMode(ctx context.Context, mobile, smsCode st
 
 // LoginNetEaseSMS authenticates a NetEase account via mobile + SMS verification code.
 func (r *Registry) LoginNetEaseSMS(ctx context.Context, mobile, smsCode, countryCode string, addToPool bool, ownerMemberID int64) (store.PoolAccount, string, error) {
-	if r.ooPool == nil {
+	if r.accountPool == nil {
 		return store.PoolAccount{}, "", errors.New("账号池服务未初始化")
 	}
-	return r.ooPool.LoginNetEaseSMS(ctx, mobile, smsCode, countryCode, addToPool, ownerMemberID)
+	return r.accountPool.LoginNetEaseSMS(ctx, mobile, smsCode, countryCode, addToPool, ownerMemberID)
 }
 
 // LoginKuwo authenticates a Kuwo account via official SMS, password, or Cookie import and persists it encrypted.
@@ -658,7 +658,7 @@ func (r *Registry) BindCookieAccount(ctx context.Context, req CookieBindInput, a
 		if strings.TrimSpace(req.Cookie) == "" {
 			return store.PoolAccount{}, "", errors.New("请提供网易云 Cookie (包含 MUSIC_U)")
 		}
-		uid, nick, av, vl, vlab, vexp, normCK, err := r.ooPool.VerifyNetEaseCookie(ctx, req.Cookie)
+		uid, nick, av, vl, vlab, vexp, normCK, err := r.accountPool.VerifyNetEaseCookie(ctx, req.Cookie)
 		if err != nil {
 			return store.PoolAccount{}, "", err
 		}
@@ -694,7 +694,7 @@ func (r *Registry) BindCookieAccount(ctx context.Context, req CookieBindInput, a
 		if uin == "" || qmKeyst == "" {
 			return store.PoolAccount{}, "", errors.New("请提供 QQ 音乐账号 UIN 与 qm_keyst（或包含两者的 Cookie）")
 		}
-		nick, av, vl, vlab, vexp, _ := r.ooPool.VerifyQQCredential(ctx, uin, qmKeyst)
+		nick, av, vl, vlab, vexp, _ := r.accountPool.VerifyQQCredential(ctx, uin, qmKeyst)
 		if nick == "" {
 			nick = strings.TrimSpace(req.Nickname)
 		}
@@ -854,8 +854,8 @@ func (r *Registry) refreshExtraAccount(ctx context.Context, id int64) (store.Poo
 		}
 		errMsg := rErr.Error()
 		_ = r.st.UpdatePoolAccountStatus(ctx, acc.ID, "", "", 0, "", 0, false, errMsg)
-		if r.ooPool != nil {
-			r.ooPool.NotifyAccountExpired(ctx, acc, errMsg)
+		if r.accountPool != nil {
+			r.accountPool.NotifyAccountExpired(ctx, acc, errMsg)
 		}
 		return r.st.GetPoolAccountByID(ctx, id)
 
@@ -893,8 +893,8 @@ func (r *Registry) refreshExtraAccount(ctx context.Context, id int64) (store.Poo
 		}
 		if authExpired {
 			_ = r.st.UpdatePoolAccountStatus(ctx, acc.ID, "", "", 0, "", 0, false, mErr.Error())
-			if r.ooPool != nil {
-				r.ooPool.NotifyAccountExpired(ctx, acc, mErr.Error())
+			if r.accountPool != nil {
+				r.accountPool.NotifyAccountExpired(ctx, acc, mErr.Error())
 			}
 		} else {
 			_ = r.st.UpdatePoolAccountStatus(ctx, acc.ID, "", "", acc.VIPLevel, acc.VIPLabel, acc.VIPExpiresAt, acc.LoginValid, mErr.Error())
@@ -935,8 +935,8 @@ func (r *Registry) refreshExtraAccount(ctx context.Context, id int64) (store.Poo
 		}
 		if authExpired {
 			_ = r.st.UpdatePoolAccountStatus(ctx, acc.ID, "", "", 0, "", 0, false, errMsg)
-			if r.ooPool != nil {
-				r.ooPool.NotifyAccountExpired(ctx, acc, errMsg)
+			if r.accountPool != nil {
+				r.accountPool.NotifyAccountExpired(ctx, acc, errMsg)
 			}
 		} else {
 			_ = r.st.UpdatePoolAccountStatus(ctx, acc.ID, "", "", acc.VIPLevel, acc.VIPLabel, acc.VIPExpiresAt, acc.LoginValid, errMsg)
@@ -969,8 +969,8 @@ func (r *Registry) refreshExtraAccount(ctx context.Context, id int64) (store.Poo
 		}
 		if authExpired {
 			_ = r.st.UpdatePoolAccountStatus(ctx, acc.ID, "", "", 0, "", 0, false, vErr.Error())
-			if r.ooPool != nil {
-				r.ooPool.NotifyAccountExpired(ctx, acc, vErr.Error())
+			if r.accountPool != nil {
+				r.accountPool.NotifyAccountExpired(ctx, acc, vErr.Error())
 			}
 		} else {
 			_ = r.st.UpdatePoolAccountStatus(ctx, acc.ID, "", "", acc.VIPLevel, acc.VIPLabel, acc.VIPExpiresAt, acc.LoginValid, vErr.Error())
@@ -987,7 +987,7 @@ func (r *Registry) RefreshAccount(ctx context.Context, id int64) (store.PoolAcco
 		return store.PoolAccount{}, err
 	}
 	if acc.Source == domain.SourceTX || acc.Source == domain.SourceWY {
-		return r.ooPool.RefreshAccount(ctx, id)
+		return r.accountPool.RefreshAccount(ctx, id)
 	}
 	return r.refreshExtraAccount(ctx, id)
 }
@@ -1006,10 +1006,10 @@ func (r *Registry) CheckAllAccounts(ctx context.Context) {
 }
 
 // GetUserRemotePlaylists lists personal playlists for an authenticated account on any of the 5 platforms.
-func (r *Registry) GetUserRemotePlaylists(ctx context.Context, acc store.PoolAccount) ([]oomusic.RemotePlaylist, error) {
+func (r *Registry) GetUserRemotePlaylists(ctx context.Context, acc store.PoolAccount) ([]accountpool.RemotePlaylist, error) {
 	switch acc.Source {
 	case domain.SourceTX, domain.SourceWY:
-		return r.ooPool.GetUserRemotePlaylists(ctx, acc)
+		return r.accountPool.GetUserRemotePlaylists(ctx, acc)
 	case domain.SourceKG:
 		uid := acc.Credential.UserID
 		if uid == "" {
@@ -1019,9 +1019,9 @@ func (r *Registry) GetUserRemotePlaylists(ctx context.Context, acc store.PoolAcc
 		if err != nil {
 			return nil, err
 		}
-		out := make([]oomusic.RemotePlaylist, 0, len(pls))
+		out := make([]accountpool.RemotePlaylist, 0, len(pls))
 		for _, pl := range pls {
-			out = append(out, oomusic.RemotePlaylist{
+			out = append(out, accountpool.RemotePlaylist{
 				Source: domain.SourceKG, ID: pl.ID, Name: pl.Name,
 				CoverURL: pl.CoverURL, SongCount: pl.SongCount, SongIDs: []int64{},
 			})
@@ -1036,9 +1036,9 @@ func (r *Registry) GetUserRemotePlaylists(ctx context.Context, acc store.PoolAcc
 		if err != nil {
 			return nil, err
 		}
-		out := make([]oomusic.RemotePlaylist, 0, len(pls))
+		out := make([]accountpool.RemotePlaylist, 0, len(pls))
 		for _, pl := range pls {
-			out = append(out, oomusic.RemotePlaylist{
+			out = append(out, accountpool.RemotePlaylist{
 				Source: domain.SourceMG, ID: pl.ID, Name: pl.Name,
 				CoverURL: pl.CoverURL, SongCount: pl.SongCount, SongIDs: []int64{},
 			})
@@ -1053,9 +1053,9 @@ func (r *Registry) GetUserRemotePlaylists(ctx context.Context, acc store.PoolAcc
 		if err != nil {
 			return nil, err
 		}
-		out := make([]oomusic.RemotePlaylist, 0, len(pls))
+		out := make([]accountpool.RemotePlaylist, 0, len(pls))
 		for _, pl := range pls {
-			out = append(out, oomusic.RemotePlaylist{
+			out = append(out, accountpool.RemotePlaylist{
 				Source: domain.SourceKW, ID: pl.ID, Name: pl.Name,
 				CoverURL: pl.CoverURL, SongCount: pl.SongCount, SongIDs: []int64{},
 			})
@@ -1077,9 +1077,9 @@ func (r *Registry) GetUserRemotePlaylists(ctx context.Context, acc store.PoolAcc
 		if err != nil {
 			return nil, err
 		}
-		out := make([]oomusic.RemotePlaylist, 0, len(pls))
+		out := make([]accountpool.RemotePlaylist, 0, len(pls))
 		for _, pl := range pls {
-			out = append(out, oomusic.RemotePlaylist{
+			out = append(out, accountpool.RemotePlaylist{
 				Source: domain.SourceQS, ID: pl.ID, Name: pl.Name,
 				CoverURL: pl.CoverURL, SongCount: pl.SongCount, SongIDs: []int64{},
 			})
@@ -1126,7 +1126,7 @@ func (r *Registry) GetRemotePlaylistTracks(ctx context.Context, acc store.PoolAc
 		}
 		return pl.Tracks, nil
 	case domain.SourceTX, domain.SourceWY:
-		_, tracks, err := r.ooPool.GetPublicPlaylist(ctx, acc.Source, playlistID)
+		_, tracks, err := r.accountPool.GetPublicPlaylist(ctx, acc.Source, playlistID)
 		return tracks, err
 	default:
 		return nil, fmt.Errorf("暂不支持 %s 歌单详情解析", acc.Source)
@@ -1199,14 +1199,14 @@ func (r *Registry) ImportPlaylistByLink(ctx context.Context, sourceHint, rawInpu
 		if m := wyLinkIDRe.FindStringSubmatch(input); len(m) == 2 {
 			pid = m[1]
 		}
-		title, trs, pErr := r.ooPool.GetPublicPlaylist(ctx, domain.SourceWY, pid)
+		title, trs, pErr := r.accountPool.GetPublicPlaylist(ctx, domain.SourceWY, pid)
 		return norm, title, trs, pErr
 	case domain.SourceTX:
 		pid := input
 		if m := txLinkIDRe.FindStringSubmatch(input); len(m) == 2 {
 			pid = m[1]
 		}
-		title, trs, pErr := r.ooPool.GetPublicPlaylist(ctx, domain.SourceTX, pid)
+		title, trs, pErr := r.accountPool.GetPublicPlaylist(ctx, domain.SourceTX, pid)
 		return norm, title, trs, pErr
 	default:
 		return norm, "", nil, errors.New("不支持的平台")
@@ -1219,11 +1219,11 @@ func (r *Registry) ImportPlaylistByLink(ctx context.Context, sourceHint, rawInpu
 
 // PlaybackProviders returns all currently enabled playback providers across all 6 platforms & Tiers 1-4.
 // Exact execution priority is governed by settings.ProviderOrder (default zero_js_first:
-// lxserver -> http_template -> oomusic (6-platform VIP-first pool) -> lx_sandbox).
+// lxserver -> http_template -> account_pool (6-platform VIP-first pool) -> lx_sandbox).
 func (r *Registry) PlaybackProviders(ctx context.Context) []provider.PlaybackProvider {
 	var out []provider.PlaybackProvider
-	if r.ooPool != nil {
-		out = append(out, r.ooPool)
+	if r.accountPool != nil {
+		out = append(out, r.accountPool)
 	}
 	if r.kwPool != nil {
 		out = append(out, r.kwPool)
@@ -1289,8 +1289,8 @@ func (r *Registry) SearchPlatform(ctx context.Context, source, query string, pag
 	}
 
 	searchOnce := func(q string) (domain.SearchResult, error) {
-		if r.ooPool != nil && r.ooPool.SupportsSource(norm) {
-			if sr, err := r.ooPool.Search(ctx, norm, q, page, pageSize); err == nil {
+		if r.accountPool != nil && r.accountPool.SupportsSource(norm) {
+			if sr, err := r.accountPool.Search(ctx, norm, q, page, pageSize); err == nil {
 				return sr, nil
 			}
 		}
@@ -1338,8 +1338,8 @@ func (r *Registry) SearchPlatform(ctx context.Context, source, query string, pag
 				return sr, nil
 			}
 		}
-		if r.ooPool != nil && r.ooPool.SupportsSource(norm) {
-			return r.ooPool.Search(ctx, norm, q, page, pageSize)
+		if r.accountPool != nil && r.accountPool.SupportsSource(norm) {
+			return r.accountPool.Search(ctx, norm, q, page, pageSize)
 		}
 		return domain.SearchResult{}, errors.New("当前平台暂无可用的元数据搜索源，请检查网络或配置 lxserver 元数据节点")
 	}
@@ -1437,8 +1437,8 @@ func (r *Registry) SearchAll(ctx context.Context, query string, page, pageSize i
 
 func (r *Registry) GetTracks(ctx context.Context, source string, ids []string) ([]domain.Track, error) {
 	norm := domain.NormalizeSource(source)
-	if r.ooPool != nil && r.ooPool.SupportsSource(norm) {
-		return r.ooPool.GetTracks(ctx, norm, ids)
+	if r.accountPool != nil && r.accountPool.SupportsSource(norm) {
+		return r.accountPool.GetTracks(ctx, norm, ids)
 	}
 	return []domain.Track{}, nil
 }
@@ -1483,8 +1483,8 @@ func finalizeLyricsMeta(lyr domain.Lyrics, track domain.Track) domain.Lyrics {
 func (r *Registry) fetchNativeLyricsForSource(ctx context.Context, track domain.Track) (domain.Lyrics, bool) {
 	switch track.Source {
 	case domain.SourceTX, domain.SourceWY:
-		if r.ooPool != nil && r.ooPool.SupportsSource(track.Source) {
-			if lyr, err := r.ooPool.GetLyrics(ctx, track); err == nil && hasLyricPayload(lyr) {
+		if r.accountPool != nil && r.accountPool.SupportsSource(track.Source) {
+			if lyr, err := r.accountPool.GetLyrics(ctx, track); err == nil && hasLyricPayload(lyr) {
 				return finalizeLyricsMeta(lyr, track), true
 			}
 		}
@@ -1591,8 +1591,8 @@ func (r *Registry) GetLyrics(ctx context.Context, track domain.Track) (domain.Ly
 
 func (r *Registry) GetMV(ctx context.Context, source, trackID, vid string) (domain.MVInfo, error) {
 	norm := domain.NormalizeSource(source)
-	if r.ooPool != nil && r.ooPool.SupportsSource(norm) {
-		return r.ooPool.GetMV(ctx, norm, trackID, vid)
+	if r.accountPool != nil && r.accountPool.SupportsSource(norm) {
+		return r.accountPool.GetMV(ctx, norm, trackID, vid)
 	}
 	return domain.MVInfo{Source: norm, TrackID: trackID, VID: vid, Available: false, Reason: "该平台暂不支持 MV"}, nil
 }
@@ -1607,8 +1607,8 @@ func (r *Registry) GetHotSearch(ctx context.Context, source string) ([]string, e
 			return list, nil
 		}
 	}
-	if r.ooPool != nil && norm == domain.SourceTX {
-		if list, err := r.ooPool.GetQQHotKeys(ctx); err == nil && len(list) > 0 {
+	if r.accountPool != nil && norm == domain.SourceTX {
+		if list, err := r.accountPool.GetQQHotKeys(ctx); err == nil && len(list) > 0 {
 			return list, nil
 		}
 	}

@@ -11,7 +11,7 @@ import (
 //go:embed qishui_verify_assets/react.min.js qishui_verify_assets/react-dom.min.js qishui_verify_assets/verify.html
 var qishuiVerifyFS embed.FS
 
-func (a *API) ooHandleQishuiVerifyAsset(r *Request) {
+func (a *API) clientHandleQishuiVerifyAsset(r *Request) {
 	file := strings.TrimSpace(r.Get("file").String())
 	var embedPath string
 	switch file {
@@ -34,7 +34,7 @@ func (a *API) ooHandleQishuiVerifyAsset(r *Request) {
 	r.Response.Write(data)
 }
 
-func (a *API) ooHandleQishuiVerifyPage(r *Request) {
+func (a *API) clientHandleQishuiVerifyPage(r *Request) {
 	id := strings.TrimSpace(r.Get("id").String())
 	if _, _, err := a.registry.Qishui().GetSecondVerifyBootstrap(id); err != nil {
 		r.Response.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -59,7 +59,7 @@ func (a *API) ooHandleQishuiVerifyPage(r *Request) {
 	r.Response.WriteString(html)
 }
 
-func (a *API) ooHandleQishuiVerifyStart(r *Request) {
+func (a *API) clientHandleQishuiVerifyStart(r *Request) {
 	id := strings.TrimSpace(r.Get("id").String())
 	decision, generalParams, err := a.registry.Qishui().GetSecondVerifyBootstrap(id)
 	if err != nil {
@@ -72,7 +72,7 @@ func (a *API) ooHandleQishuiVerifyStart(r *Request) {
 	})
 }
 
-func (a *API) ooHandleQishuiVerifyRequest(r *Request) {
+func (a *API) clientHandleQishuiVerifyRequest(r *Request) {
 	if !a.loginLimiter.Allow("qs_verify", clientIPFromRequest(r), 60, time.Minute) {
 		writeAdminErr(r, http.StatusTooManyRequests, "验证请求过于频繁，请稍候重试")
 		return
@@ -103,7 +103,7 @@ func (a *API) ooHandleQishuiVerifyRequest(r *Request) {
 	})
 }
 
-func (a *API) ooHandleQishuiVerifyComplete(r *Request) {
+func (a *API) clientHandleQishuiVerifyComplete(r *Request) {
 	if !a.loginLimiter.Allow("qs_verify_complete", clientIPFromRequest(r), 30, time.Minute) {
 		writeAdminErr(r, http.StatusTooManyRequests, "验证提交过于频繁，请稍候重试")
 		return

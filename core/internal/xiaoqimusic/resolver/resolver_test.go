@@ -103,14 +103,14 @@ func TestTrialFilterFailoverCrossSourceAndSingleflight(t *testing.T) {
 
 	// Tier 1 fails on QQ with 404 + HTML error; Tier 2 HTTP template succeeds on NetEase cross-source match!
 	p1 := &fakeProvider{
-		name: "oomusic-pool", tier: "oomusic",
+		name: "account-pool", tier: "account_pool",
 		sources: map[string]bool{"tx": true},
 		fn: func(ctx context.Context, track domain.Track, quality string) (*provider.PlaybackCandidate, error) {
 			time.Sleep(30 * time.Millisecond)
 			if quality == "flac" {
-				return &provider.PlaybackCandidate{ProviderName: "oomusic-pool", Source: "tx", Quality: "flac", URL: cdn.URL + "/dead.flac"}, nil
+				return &provider.PlaybackCandidate{ProviderName: "account-pool", Source: "tx", Quality: "flac", URL: cdn.URL + "/dead.flac"}, nil
 			}
-			return &provider.PlaybackCandidate{ProviderName: "oomusic-pool", Source: "tx", Quality: quality, URL: cdn.URL + "/html.mp3"}, nil
+			return &provider.PlaybackCandidate{ProviderName: "account-pool", Source: "tx", Quality: quality, URL: cdn.URL + "/html.mp3"}, nil
 		},
 	}
 
@@ -218,11 +218,11 @@ func TestLXFusionOrderHydrationAndTrialFailover(t *testing.T) {
 	var order []string
 	var lxShouldFail bool
 	ooProv := &fakeProvider{
-		name: "oomusic-pool", tier: "oomusic",
+		name: "account-pool", tier: "account_pool",
 		sources: map[string]bool{"tx": true, "wy": true, "kw": true, "kg": true, "mg": true, "qs": true},
 		fn: func(ctx context.Context, track domain.Track, quality string) (*provider.PlaybackCandidate, error) {
-			order = append(order, "oomusic")
-			return &provider.PlaybackCandidate{ProviderName: "oomusic-pool", Source: track.Source, Quality: quality, URL: cdn.URL + "/full.mp3"}, nil
+			order = append(order, "account_pool")
+			return &provider.PlaybackCandidate{ProviderName: "account-pool", Source: track.Source, Quality: quality, URL: cdn.URL + "/full.mp3"}, nil
 		},
 	}
 	lxProv := &fakeProvider{
@@ -267,7 +267,7 @@ func TestLXFusionOrderHydrationAndTrialFailover(t *testing.T) {
 		t.Fatalf("expected hydrated songmid & strMediaMid passed to LX provider, got %q", seenMidByLX)
 	}
 
-	// 2. When zero-JS lxserver returns a trial clip / fails, resolver falls back seamlessly to account pool (oomusic) across any of the 6 platforms!
+	// 2. When zero-JS lxserver returns a trial clip / fails, resolver falls back seamlessly to account pool (account_pool) across any of the 6 platforms!
 	for _, src := range []string{"tx", "wy", "kw", "kg", "mg", "qs"} {
 		order = nil
 		lxShouldFail = true
@@ -277,12 +277,12 @@ func TestLXFusionOrderHydrationAndTrialFailover(t *testing.T) {
 			AllowFallback:    false,
 			AllowCrossSource: false,
 		})
-		if !fbOut.Available || fbOut.ResolvedProvider != "oomusic-pool" || len(order) != 2 || order[0] != "lxserver" || order[1] != "oomusic" {
-			t.Fatalf("source %s: expected lxserver -> oomusic pool fallback, got order=%v out=%+v", src, order, fbOut)
+		if !fbOut.Available || fbOut.ResolvedProvider != "account-pool" || len(order) != 2 || order[0] != "lxserver" || order[1] != "account_pool" {
+			t.Fatalf("source %s: expected lxserver -> account_pool fallback, got order=%v out=%+v", src, order, fbOut)
 		}
 	}
 
-	// 3. Explicit pool_first policy orders oomusic ahead of lxserver_rest.
+	// 3. Explicit pool_first policy orders account_pool ahead of lxserver_rest.
 	lxShouldFail = false
 	cfg, _ := st.GetSettings(context.Background())
 	cfg.PlaybackPriorityPolicy = "pool_first"
@@ -294,8 +294,8 @@ func TestLXFusionOrderHydrationAndTrialFailover(t *testing.T) {
 		AllowFallback:    false,
 		AllowCrossSource: false,
 	})
-	if !out2.Available || len(order) == 0 || order[0] != "oomusic" {
-		t.Fatalf("expected pool_first policy to call oomusic first, got order=%v out=%+v", order, out2)
+	if !out2.Available || len(order) == 0 || order[0] != "account_pool" {
+		t.Fatalf("expected pool_first policy to call account_pool first, got order=%v out=%+v", order, out2)
 	}
 
 	// 4. ExcludeProviders: ["lxserver"] must exclude lxserver_rest.
@@ -326,18 +326,18 @@ func TestShortTTLURLCacheAndHTTPProviderCircuitBreaker(t *testing.T) {
 		},
 	}
 	goodProv := &fakeProvider{
-		name: "oomusic-pool", tier: "oomusic",
+		name: "account-pool", tier: "account_pool",
 		sources: map[string]bool{"wy": true},
 		fn: func(ctx context.Context, track domain.Track, quality string) (*provider.PlaybackCandidate, error) {
 			return &provider.PlaybackCandidate{
-				ProviderName: "oomusic-pool", Source: "wy", Quality: quality, URL: cdn.URL + "/song.mp3",
+				ProviderName: "account-pool", Source: "wy", Quality: quality, URL: cdn.URL + "/song.mp3",
 			}, nil
 		},
 	}
 
 	st := newTestResolverStore(t)
 	cfg, _ := st.GetSettings(context.Background())
-	cfg.ProviderOrder = []string{store.SourceKindHTTPTemplate, "oomusic"}
+	cfg.ProviderOrder = []string{store.SourceKindHTTPTemplate, "account_pool"}
 	_ = st.SaveSettings(context.Background(), cfg)
 
 	pset := &fakeProviderSet{provs: []provider.PlaybackProvider{deadProv, goodProv}}
@@ -350,7 +350,7 @@ func TestShortTTLURLCacheAndHTTPProviderCircuitBreaker(t *testing.T) {
 		PreferCache: true,
 	}
 	first := res.Resolve(context.Background(), req1)
-	if !first.Available || first.FromCache || first.ResolvedProvider != "oomusic-pool" {
+	if !first.Available || first.FromCache || first.ResolvedProvider != "account-pool" {
 		t.Fatalf("unexpected first resolve result: %+v", first)
 	}
 	goodCallsAfterFirst := goodProv.calls.Load()
@@ -376,7 +376,7 @@ func TestShortTTLURLCacheAndHTTPProviderCircuitBreaker(t *testing.T) {
 		Track:   domain.Track{Source: "wy", ID: "999999", DurationSeconds: 200},
 		Quality: "128k",
 	})
-	if !afterTrip.Available || afterTrip.ResolvedProvider != "oomusic-pool" {
+	if !afterTrip.Available || afterTrip.ResolvedProvider != "account-pool" {
 		t.Fatalf("expected healthy pool fallback after circuit trip, got %+v", afterTrip)
 	}
 	if deadProv.calls.Load() != deadCallsTripped {
@@ -409,7 +409,7 @@ func TestKuwoNoticeURLAndUnknownDurationSmallClipFailover(t *testing.T) {
 	pool.SetAllowLoopbackForTest(true)
 
 	pBad := &fakeProvider{
-		name: "kuwo-pool", tier: "oomusic",
+		name: "kuwo-pool", tier: "account_pool",
 		sources: map[string]bool{"kw": true},
 		fn: func(ctx context.Context, track domain.Track, quality string) (*provider.PlaybackCandidate, error) {
 			return &provider.PlaybackCandidate{
@@ -430,7 +430,7 @@ func TestKuwoNoticeURLAndUnknownDurationSmallClipFailover(t *testing.T) {
 	st := newTestResolverStore(t)
 	cfg, _ := st.GetSettings(context.Background())
 	cfg.PlaybackPriorityPolicy = "pool_first"
-	cfg.ProviderOrder = []string{"oomusic", store.SourceKindHTTPTemplate}
+	cfg.ProviderOrder = []string{"account_pool", store.SourceKindHTTPTemplate}
 	_ = st.SaveSettings(context.Background(), cfg)
 
 	pset := &fakeProviderSet{provs: []provider.PlaybackProvider{pBad, pGood}}

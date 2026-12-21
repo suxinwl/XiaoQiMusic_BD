@@ -1,4 +1,4 @@
-package oomusic
+package accountpool
 
 import (
 	"bytes"
@@ -18,7 +18,7 @@ import (
 
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/domain"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/media"
-	qqsdk "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/qqsdk"
+	qqsdk "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/qqsdk"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
 )
 

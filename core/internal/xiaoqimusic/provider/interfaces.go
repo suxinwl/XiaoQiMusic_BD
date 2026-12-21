@@ -21,7 +21,7 @@ type PlaybackCandidate struct {
 // PlaybackProvider resolves playable stream URLs for one or more platforms.
 type PlaybackProvider interface {
 	Name() string
-	Tier() string // oomusic | http_template | lx_sandbox | lxserver
+	Tier() string // account_pool | http_template | lx_sandbox | lxserver
 	SupportsSource(source string) bool
 	ResolveURL(ctx context.Context, track domain.Track, quality string) (*PlaybackCandidate, error)
 }

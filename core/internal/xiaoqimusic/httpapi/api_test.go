@@ -17,7 +17,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/media"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/lxsandbox"
-	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic"
+	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/registry"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/resolver"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
@@ -75,14 +75,14 @@ func setupTestAPI(t *testing.T) (*gin.Engine, *store.Store) {
 	cacheMgr := media.NewCacheManager(netPool, dataDir, 64)
 	sp := media.NewStreamProxy(netPool, signer, cacheMgr)
 	cp := media.NewCoverProxy(netPool, signer, dataDir, 2)
-	ooPool, err := oomusic.NewPool(st, netPool, nil)
+	accountPool, err := accountpool.NewPool(st, netPool, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	lxMgr := lxsandbox.NewManager(st, netPool, dataDir)
 	t.Cleanup(lxMgr.Close)
 
-	reg := registry.NewRegistry(st, netPool, ooPool, lxMgr)
+	reg := registry.NewRegistry(st, netPool, accountPool, lxMgr)
 	res := resolver.New(st, netPool, signer, cacheMgr, reg, "/music")
 	sub := subsonic.NewHandler(st, reg, res, sp, cp)
 	api := New(st, netPool, cacheMgr, sp, cp, reg, res, sub, "", "/music")
@@ -97,7 +97,7 @@ func setupTestAPI(t *testing.T) (*gin.Engine, *store.Store) {
 	return engine, st
 }
 
-func TestOOMusicCompatSecurityAndAdminFlows(t *testing.T) {
+func TestClientAPISecurityAndAdminFlows(t *testing.T) {
 	srv, st := setupTestAPI(t)
 
 	// 1. /music/healthz returns 200 ok; /music/api/health and /music/api/account/status MUST remain 404.

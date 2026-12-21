@@ -23,7 +23,7 @@ const (
 type accountPlaybackFunc func(ctx context.Context, track domain.Track, quality string, acc store.PoolAccount) (cand *provider.PlaybackCandidate, isTrial bool, authExpired bool, err error)
 
 // extraPoolProvider adapts a single platform client (kw / kg / mg / qs) into a Tier 1
-// VIP-first account-pool PlaybackProvider (Tier() == "oomusic"), mirroring QQ/NetEase pool
+// VIP-first account-pool PlaybackProvider (Tier() == "account_pool"), mirroring QQ/NetEase pool
 // behavior across all 6 platforms: active unexpired VIP round-robin -> trial skip -> failover.
 type extraPoolProvider struct {
 	name      string
@@ -54,7 +54,7 @@ func newExtraPoolProvider(
 }
 
 func (p *extraPoolProvider) Name() string { return p.name }
-func (p *extraPoolProvider) Tier() string { return "oomusic" }
+func (p *extraPoolProvider) Tier() string { return "account_pool" }
 
 func (p *extraPoolProvider) SupportsSource(source string) bool {
 	return domain.NormalizeSource(source) == p.source

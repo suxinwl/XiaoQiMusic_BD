@@ -1,4 +1,4 @@
-package oomusic
+package accountpool
 
 import (
 	"context"
@@ -21,9 +21,9 @@ import (
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/domain"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/media"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider"
-	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/netease"
-	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/qqlogin"
-	qqsdk "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/qqsdk"
+	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/netease"
+	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/qqlogin"
+	qqsdk "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/qqsdk"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
 )
 
@@ -37,7 +37,7 @@ const (
 
 var qqTrialOrBadURLRe = regexp.MustCompile(`(?i)(jd-musicrep-ts|/musicrep-ts/|[^a-z0-9]-ts/|trialinfo|freetrial|/404\b|status=404|error\.html)`)
 
-// Pool hosts Tier 1 (oo-music native pure-Go QQ Music + NetEase Cloud Music SDKs),
+// Pool hosts Tier 1 (XiaoQiMusic native pure-Go QQ Music + NetEase Cloud Music SDKs),
 // VIP account pool selection with multi-account round-robin/failover, Client instance caching,
 // QR login services, proactive 15m QQ refresh_token renewal, QQ experience-card relay,
 // and daily login health checks with GoSuxin SMTP alerting.
@@ -148,8 +148,8 @@ func NewPool(st *store.Store, netPool *media.TransportPool, logger *log.Logger) 
 	}, nil
 }
 
-func (p *Pool) Name() string { return "oomusic-pool" }
-func (p *Pool) Tier() string { return "oomusic" }
+func (p *Pool) Name() string { return "account-pool" }
+func (p *Pool) Tier() string { return "account_pool" }
 
 func (p *Pool) SupportsSource(source string) bool {
 	norm := domain.NormalizeSource(source)
@@ -393,7 +393,7 @@ func (p *Pool) Search(ctx context.Context, source, query string, page, pageSize 
 	}
 
 	if norm != domain.SourceTX {
-		return domain.SearchResult{}, fmt.Errorf("oomusic pool does not support source %s", source)
+		return domain.SearchResult{}, fmt.Errorf("account pool does not support source %s", source)
 	}
 	cli, err := p.mediaQQClient(ctx)
 	if err != nil {
@@ -458,7 +458,7 @@ func (p *Pool) ResolveURL(ctx context.Context, track domain.Track, quality strin
 	}
 
 	if norm != domain.SourceTX {
-		return nil, fmt.Errorf("oomusic does not support source %s", track.Source)
+		return nil, fmt.Errorf("account_pool does not support source %s", track.Source)
 	}
 	return p.resolveQQPlayback(ctx, track, q)
 }
@@ -504,7 +504,7 @@ func (p *Pool) resolveNetEasePlayback(ctx context.Context, track domain.Track, q
 			attemptTimeout = 5 * time.Second
 		}
 		attemptCtx, cancel := context.WithTimeout(ctx, attemptTimeout)
-		res, err := p.neClient.ResolveSongURL(attemptCtx, acc.Credential.Cookie, songID, domain.ToOOMusicQuality(quality), false)
+		res, err := p.neClient.ResolveSongURL(attemptCtx, acc.Credential.Cookie, songID, domain.ToClientQuality(quality), false)
 		cancel()
 
 		if err != nil {
@@ -930,7 +930,7 @@ func (p *Pool) GetQQHotKeys(ctx context.Context) ([]string, error) {
 }
 
 // =============================================================================
-// QR Login Sessions (Shared by Admin Console & oo-music Flutter Client)
+// QR Login Sessions (Shared by Admin Console & XiaoQiMusic Flutter Client)
 // =============================================================================
 
 type QRSessionView struct {

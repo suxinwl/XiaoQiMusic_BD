@@ -49,7 +49,7 @@ type ProbeResult struct {
 	ContentLength int64
 }
 
-// ProbeAudioURL runs a 1-byte GET Range: bytes=0-0 liveness check (combining oo-music's probePlaybackURL
+// ProbeAudioURL runs a 1-byte GET Range: bytes=0-0 liveness check (combining playback URL probing
 // with lxserver's 3-state ok/invalid/timeout classification).
 func ProbeAudioURL(ctx context.Context, pool *media.TransportPool, rawURL, referer string, headers map[string]string, timeout time.Duration) ProbeResult {
 	if _, err := ValidateCandidateURL(rawURL); err != nil {

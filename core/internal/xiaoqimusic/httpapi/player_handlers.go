@@ -639,7 +639,7 @@ func (a *API) playerImportRemote(r *Request) {
 	if !ok {
 		return
 	}
-	acc, ok := a.ooAuthenticateClient(r, true)
+	acc, ok := a.authenticateClient(r, true)
 	if !ok {
 		return
 	}
@@ -986,7 +986,7 @@ func (a *API) playerNetEaseSMS(r *Request) {
 		writeAdminErr(r, http.StatusBadRequest, "参数无效")
 		return
 	}
-	if err := a.registry.OOPool().SendNetEaseSMS(r.Context(), req.Mobile, req.CountryCode); err != nil {
+	if err := a.registry.AccountPool().SendNetEaseSMS(r.Context(), req.Mobile, req.CountryCode); err != nil {
 		writeAdminErr(r, http.StatusBadRequest, err.Error())
 		return
 	}

@@ -172,7 +172,7 @@ func (c *Client) Close() {
 }
 
 func (c *Client) Name() string { return "qishui-native" }
-func (c *Client) Tier() string { return "oomusic" }
+func (c *Client) Tier() string { return "account_pool" }
 func (c *Client) SupportsSource(source string) bool {
 	return domain.NormalizeSource(source) == domain.SourceQS
 }

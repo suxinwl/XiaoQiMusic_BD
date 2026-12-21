@@ -163,7 +163,7 @@ func refreshCookieHeader(input SessionCredential, uin string) string {
 }
 
 func stableQQGUID(uin, openID string) string {
-	sum := sha256.Sum256([]byte("oo-music:" + uin + ":" + openID))
+	sum := sha256.Sum256([]byte("xiaoqi-music:" + uin + ":" + openID))
 	value := sum[:]
 	value[6] = (value[6] & 0x0f) | 0x40
 	value[8] = (value[8] & 0x3f) | 0x80

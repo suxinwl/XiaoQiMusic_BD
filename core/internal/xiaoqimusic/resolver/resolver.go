@@ -26,7 +26,7 @@ type ProviderSet interface {
 
 // TrackHydrator is optionally implemented by ProviderSet to enrich numeric-only track requests
 // (e.g., QQ numeric song ID -> songmid + strMediaMid + duration) once before all tiers run,
-// ensuring Tier 1 (oomusic) and Tier 2/3/4 (HTTP template / LX sandbox / lxserver) receive
+// ensuring Tier 1 (account_pool) and Tier 2/3/4 (HTTP template / LX sandbox / lxserver) receive
 // complete metadata.
 type TrackHydrator interface {
 	GetTracks(ctx context.Context, source string, ids []string) ([]domain.Track, error)

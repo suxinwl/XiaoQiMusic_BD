@@ -1,4 +1,4 @@
-package oomusic
+package qqsdk
 
 import (
 	"bytes"
@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	qqcrypto "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/qqsdk/internal/crypto"
+	qqcrypto "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/qqsdk/internal/crypto"
 )
 
 const maxResponseBytes = 32 << 20

@@ -12,10 +12,10 @@ import (
 
 func TestSourceAndQualityNormalization(t *testing.T) {
 	if NormalizeSource("qq") != SourceTX || NormalizeSource("netease") != SourceWY {
-		t.Fatal("failed to normalize oo-music source aliases")
+		t.Fatal("failed to normalize client source aliases")
 	}
-	if ToOOMusicSource("tx") != "qq" || ToOOMusicSource("wy") != "netease" {
-		t.Fatal("failed to map canonical sources back to oo-music")
+	if ToClientSource("tx") != "qq" || ToClientSource("wy") != "netease" {
+		t.Fatal("failed to map canonical sources back to client source names")
 	}
 	if NormalizeQuality("320mp3") != "320k" || NormalizeQuality("exhigh") != "320k" {
 		t.Fatal("failed to normalize quality")

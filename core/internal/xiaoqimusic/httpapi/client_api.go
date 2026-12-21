@@ -17,63 +17,60 @@ import (
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
 )
 
-// registerOOMusicCompat mounts 100% compatible endpoints for the oo-music Flutter client
+// registerClientAPI mounts 100% compatible endpoints for the XiaoQiMusic Flutter client
 // (macOS / Windows / Android) at /healthz and /api/*.
-// Per oo-music security invariants, /api/health and /api/account/status intentionally stay 404.
-func (a *API) registerOOMusicCompat(group *RouterGroup) {
+// Per XiaoQiMusic client security invariants, /api/health and /api/account/status intentionally stay 404.
+func (a *API) registerClientAPI(group *RouterGroup) {
 	group.GET("/healthz", func(r *Request) {
 		writeRawJSON(r, http.StatusOK, map[string]string{"status": "ok"})
 	})
 
 	api := group.Group("/api")
 	// Policy-controlled media APIs (checked against settings.PublicAPIRequireAuth).
-	api.GET("/search", a.ooHandleSearch)
-	api.GET("/tracks", a.ooHandleTracks)
-	api.GET("/playback", a.ooHandlePlayback)
-	api.GET("/lyrics", a.ooHandleLyrics)
-	api.GET("/mv", a.ooHandleMV)
+	api.GET("/search", a.clientHandleSearch)
+	api.GET("/tracks", a.clientHandleTracks)
+	api.GET("/playback", a.clientHandlePlayback)
+	api.GET("/lyrics", a.clientHandleLyrics)
+	api.GET("/mv", a.clientHandleMV)
 
-	// Always client-authenticated endpoints (X-OO-Music-Source/Account-ID/Access-Key).
-	api.GET("/client/account", a.ooHandleClientAccount)
-	api.GET("/client/playlists", a.ooHandleClientPlaylists)
-	api.GET("/client/playlists/:id/tracks", a.ooHandleClientPlaylistTracks)
-	api.POST("/client/playlists/import-link", a.ooHandleImportPlaylistLink)
+	// Always client-authenticated endpoints (X-XiaoQi-Music-Source/Account-ID/Access-Key).
+	api.GET("/client/account", a.clientHandleClientAccount)
+	api.GET("/client/playlists", a.clientHandleClientPlaylists)
+	api.GET("/client/playlists/:id/tracks", a.clientHandleClientPlaylistTracks)
+	api.POST("/client/playlists/import-link", a.clientHandleImportPlaylistLink)
 
 	// Public client 6-platform QR login, Kuwo/Migu/Kugou/NetEase SMS/password login, Cookie bind & app update delivery.
-	api.POST("/client/login/sessions", a.ooHandleStartQR)
-	api.GET("/client/login/sessions/:id/image", a.ooHandleQRImage)
-	api.GET("/client/login/sessions/:id", a.ooHandlePollQR)
-	api.DELETE("/client/login/sessions/:id", a.ooHandleCancelQR)
-	api.GET("/client/login/qishui-verify-assets/:file", a.ooHandleQishuiVerifyAsset)
-	api.GET("/client/login/sessions/:id/qishui-verify", a.ooHandleQishuiVerifyPage)
-	api.POST("/client/login/sessions/:id/qishui-verify/start", a.ooHandleQishuiVerifyStart)
-	api.POST("/client/login/sessions/:id/qishui-verify/request", a.ooHandleQishuiVerifyRequest)
-	api.POST("/client/login/sessions/:id/qishui-verify/complete", a.ooHandleQishuiVerifyComplete)
-	api.GET("/client/login/kuwo/captcha", a.ooHandleKuwoCaptcha)
-	api.POST("/client/login/kuwo/sms", a.ooHandleKuwoSMS)
-	api.POST("/client/login/kuwo/submit", a.ooHandleKuwoSubmit)
-	api.GET("/client/login/migu/captcha", a.ooHandleMiguCaptcha)
-	api.POST("/client/login/migu/sms", a.ooHandleMiguSMS)
-	api.POST("/client/login/migu/submit", a.ooHandleMiguSubmit)
-	api.POST("/client/login/kugou/sms", a.ooHandleKugouSMS)
-	api.POST("/client/login/kugou/submit", a.ooHandleKugouSubmit)
-	api.POST("/client/login/netease/sms", a.ooHandleNetEaseSMS)
-	api.POST("/client/login/netease/submit", a.ooHandleNetEaseSubmit)
-	api.POST("/client/login/cookie", a.ooHandleCookieLogin)
-	api.GET("/client/app-update", a.ooHandleAppUpdate)
+	api.POST("/client/login/sessions", a.clientHandleStartQR)
+	api.GET("/client/login/sessions/:id/image", a.clientHandleQRImage)
+	api.GET("/client/login/sessions/:id", a.clientHandlePollQR)
+	api.DELETE("/client/login/sessions/:id", a.clientHandleCancelQR)
+	api.GET("/client/login/qishui-verify-assets/:file", a.clientHandleQishuiVerifyAsset)
+	api.GET("/client/login/sessions/:id/qishui-verify", a.clientHandleQishuiVerifyPage)
+	api.POST("/client/login/sessions/:id/qishui-verify/start", a.clientHandleQishuiVerifyStart)
+	api.POST("/client/login/sessions/:id/qishui-verify/request", a.clientHandleQishuiVerifyRequest)
+	api.POST("/client/login/sessions/:id/qishui-verify/complete", a.clientHandleQishuiVerifyComplete)
+	api.GET("/client/login/kuwo/captcha", a.clientHandleKuwoCaptcha)
+	api.POST("/client/login/kuwo/sms", a.clientHandleKuwoSMS)
+	api.POST("/client/login/kuwo/submit", a.clientHandleKuwoSubmit)
+	api.GET("/client/login/migu/captcha", a.clientHandleMiguCaptcha)
+	api.POST("/client/login/migu/sms", a.clientHandleMiguSMS)
+	api.POST("/client/login/migu/submit", a.clientHandleMiguSubmit)
+	api.POST("/client/login/kugou/sms", a.clientHandleKugouSMS)
+	api.POST("/client/login/kugou/submit", a.clientHandleKugouSubmit)
+	api.POST("/client/login/netease/sms", a.clientHandleNetEaseSMS)
+	api.POST("/client/login/netease/submit", a.clientHandleNetEaseSubmit)
+	api.POST("/client/login/cookie", a.clientHandleCookieLogin)
+	api.GET("/client/app-update", a.clientHandleAppUpdate)
 }
 
-func clientHeader(r *Request, primary, legacy string) string {
-	if val := strings.TrimSpace(r.Header.Get(primary)); val != "" {
-		return val
-	}
-	return strings.TrimSpace(r.Header.Get(legacy))
+func clientHeader(r *Request, name string) string {
+	return strings.TrimSpace(r.Header.Get(name))
 }
 
-func (a *API) ooSourceFromRequest(r *Request) string {
+func (a *API) clientSourceFromRequest(r *Request) string {
 	src := strings.TrimSpace(r.Get("source").String())
 	if src == "" {
-		src = clientHeader(r, "X-XiaoQi-Music-Source", "X-OO-Music-Source")
+		src = clientHeader(r, "X-XiaoQi-Music-Source")
 	}
 	if src == "" {
 		src = "qq"
@@ -81,30 +78,30 @@ func (a *API) ooSourceFromRequest(r *Request) string {
 	return domain.NormalizeSource(src)
 }
 
-func (a *API) ooAuthenticateClient(r *Request, required bool) (store.PoolAccount, bool) {
+func (a *API) authenticateClient(r *Request, required bool) (store.PoolAccount, bool) {
 	cfg, err := a.st.GetSettings(r.Context())
 	if err != nil {
-		writeOOError(r, http.StatusServiceUnavailable, "authorization_policy_unavailable", "无法读取接口鉴权策略")
+		writeClientError(r, http.StatusServiceUnavailable, "authorization_policy_unavailable", "无法读取接口鉴权策略")
 		return store.PoolAccount{}, false
 	}
 	mustAuth := required || cfg.PublicAPIRequireAuth
-	src := a.ooSourceFromRequest(r)
-	accID := clientHeader(r, "X-XiaoQi-Music-Account-ID", "X-OO-Music-Account-ID")
-	accessKey := clientHeader(r, "X-XiaoQi-Music-Access-Key", "X-OO-Music-Access-Key")
+	src := a.clientSourceFromRequest(r)
+	accID := clientHeader(r, "X-XiaoQi-Music-Account-ID")
+	accessKey := clientHeader(r, "X-XiaoQi-Music-Access-Key")
 
 	// 1. Verify platform-account AccessKey when provided.
 	if accID != "" && accessKey != "" {
 		authSrc := src
 		if !required {
-			if headerAuthSrc := clientHeader(r, "X-XiaoQi-Music-Auth-Source", "X-OO-Music-Auth-Source"); headerAuthSrc != "" {
+			if headerAuthSrc := clientHeader(r, "X-XiaoQi-Music-Auth-Source"); headerAuthSrc != "" {
 				authSrc = domain.NormalizeSource(headerAuthSrc)
-			} else if headerSrc := clientHeader(r, "X-XiaoQi-Music-Source", "X-OO-Music-Source"); headerSrc != "" {
+			} else if headerSrc := clientHeader(r, "X-XiaoQi-Music-Source"); headerSrc != "" {
 				authSrc = domain.NormalizeSource(headerSrc)
 			}
 		}
 		acc, ok, err := a.st.VerifyClientAccessKey(r.Context(), authSrc, accID, accessKey)
 		if err != nil {
-			writeOOError(r, http.StatusServiceUnavailable, "authorization_policy_unavailable", "鉴权校验失败")
+			writeClientError(r, http.StatusServiceUnavailable, "authorization_policy_unavailable", "鉴权校验失败")
 			return store.PoolAccount{}, false
 		}
 		// For policy-controlled media endpoints (required==false), binding ANY
@@ -113,7 +110,7 @@ func (a *API) ooAuthenticateClient(r *Request, required bool) (store.PoolAccount
 		if !ok && !required {
 			acc, ok, err = a.st.VerifyAnySourceClientAccessKey(r.Context(), accID, accessKey)
 			if err != nil {
-				writeOOError(r, http.StatusServiceUnavailable, "authorization_policy_unavailable", "鉴权校验失败")
+				writeClientError(r, http.StatusServiceUnavailable, "authorization_policy_unavailable", "鉴权校验失败")
 				return store.PoolAccount{}, false
 			}
 		}
@@ -121,21 +118,21 @@ func (a *API) ooAuthenticateClient(r *Request, required bool) (store.PoolAccount
 			return acc, true
 		}
 		if required {
-			writeOOError(r, http.StatusUnauthorized, "client_unauthorized", "客户端授权已失效，请重新扫码登录")
+			writeClientError(r, http.StatusUnauthorized, "client_unauthorized", "客户端授权已失效，请重新扫码登录")
 			return store.PoolAccount{}, false
 		}
 	}
 
 	// 2. For policy-controlled media endpoints (required==false), also accept:
-	//    a) Fallback platform-account gate headers (X-OO-Music-Auth-Source/Account-ID/Access-Key)
+	//    a) Fallback platform-account gate headers (X-XiaoQi-Music-Auth-Source/Account-ID/Access-Key)
 	//       when a client bound one platform (e.g. Qishui/QQ) and plays another platform's track;
 	//    b) Logged-in GoSuxin member session (X-Music-Token);
 	//    c) Verified player passcode (X-Music-Passcode).
 	if !required {
-		fbAccID := clientHeader(r, "X-XiaoQi-Music-Auth-Account-ID", "X-OO-Music-Auth-Account-ID")
-		fbAccessKey := clientHeader(r, "X-XiaoQi-Music-Auth-Access-Key", "X-OO-Music-Auth-Access-Key")
+		fbAccID := clientHeader(r, "X-XiaoQi-Music-Auth-Account-ID")
+		fbAccessKey := clientHeader(r, "X-XiaoQi-Music-Auth-Access-Key")
 		if fbAccID != "" && fbAccessKey != "" {
-			fbSrc := clientHeader(r, "X-XiaoQi-Music-Auth-Source", "X-OO-Music-Auth-Source")
+			fbSrc := clientHeader(r, "X-XiaoQi-Music-Auth-Source")
 			var ok bool
 			var verifyErr error
 			if fbSrc != "" {
@@ -166,16 +163,16 @@ func (a *API) ooAuthenticateClient(r *Request, required bool) (store.PoolAccount
 
 	if mustAuth {
 		if accID != "" && accessKey != "" {
-			writeOOError(r, http.StatusUnauthorized, "client_unauthorized", "客户端授权已失效，请重新登录")
+			writeClientError(r, http.StatusUnauthorized, "client_unauthorized", "客户端授权已失效，请重新登录")
 		} else {
-			writeOOError(r, http.StatusUnauthorized, "client_unauthorized", "请先登录个人账号或绑定任意音乐平台账号后再访问")
+			writeClientError(r, http.StatusUnauthorized, "client_unauthorized", "请先登录个人账号或绑定任意音乐平台账号后再访问")
 		}
 		return store.PoolAccount{}, false
 	}
 	return store.PoolAccount{}, true
 }
 
-type ooSongDTO struct {
+type clientSongDTO struct {
 	Source             string   `json:"source"`
 	ID                 any      `json:"id"` // int64 for qq/netease compat, string for kw/kg/mg
 	Mid                string   `json:"mid,omitempty"`
@@ -190,7 +187,7 @@ type ooSongDTO struct {
 	AvailableQualities []string `json:"availableQualities"`
 }
 
-func toOOSongDTO(t domain.Track) ooSongDTO {
+func toClientSongDTO(t domain.Track) clientSongDTO {
 	t.EnsureNormalized()
 	var idVal any = t.ID
 	if t.NumericID > 0 && (t.Source == domain.SourceTX || t.Source == domain.SourceWY) {
@@ -198,10 +195,10 @@ func toOOSongDTO(t domain.Track) ooSongDTO {
 	}
 	qs := make([]string, 0, len(t.AvailableQualities))
 	for _, q := range t.AvailableQualities {
-		qs = append(qs, domain.ToOOMusicQuality(q))
+		qs = append(qs, domain.ToClientQuality(q))
 	}
-	return ooSongDTO{
-		Source:             domain.ToOOMusicSource(t.Source),
+	return clientSongDTO{
+		Source:             domain.ToClientSource(t.Source),
 		ID:                 idVal,
 		Mid:                t.Mid,
 		Name:               t.Name,
@@ -216,14 +213,14 @@ func toOOSongDTO(t domain.Track) ooSongDTO {
 	}
 }
 
-func (a *API) ooHandleSearch(r *Request) {
-	if _, ok := a.ooAuthenticateClient(r, false); !ok {
+func (a *API) clientHandleSearch(r *Request) {
+	if _, ok := a.authenticateClient(r, false); !ok {
 		return
 	}
 	rawSrc := strings.ToLower(strings.TrimSpace(r.Get("source").String()))
 	q := strings.TrimSpace(r.Get("q").String())
 	if q == "" {
-		writeOOError(r, http.StatusBadRequest, "invalid_query", "搜索关键词不能为空")
+		writeClientError(r, http.StatusBadRequest, "invalid_query", "搜索关键词不能为空")
 		return
 	}
 	page := r.Get("page", 1).Int()
@@ -237,17 +234,17 @@ func (a *API) ooHandleSearch(r *Request) {
 		sr, err = a.registry.SearchAll(r.Context(), q, page, pageSize)
 		respSource = "all"
 	} else {
-		src := a.ooSourceFromRequest(r)
+		src := a.clientSourceFromRequest(r)
 		sr, err = a.registry.SearchPlatform(r.Context(), src, q, page, pageSize)
-		respSource = domain.ToOOMusicSource(src)
+		respSource = domain.ToClientSource(src)
 	}
 	if err != nil {
-		writeOOError(r, http.StatusBadGateway, "search_failed", err.Error())
+		writeClientError(r, http.StatusBadGateway, "search_failed", err.Error())
 		return
 	}
-	items := make([]ooSongDTO, 0, len(sr.Items))
+	items := make([]clientSongDTO, 0, len(sr.Items))
 	for _, it := range sr.Items {
-		items = append(items, toOOSongDTO(it))
+		items = append(items, toClientSongDTO(it))
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
 		"source":   respSource,
@@ -258,40 +255,40 @@ func (a *API) ooHandleSearch(r *Request) {
 	})
 }
 
-func (a *API) ooHandleTracks(r *Request) {
-	if _, ok := a.ooAuthenticateClient(r, false); !ok {
+func (a *API) clientHandleTracks(r *Request) {
+	if _, ok := a.authenticateClient(r, false); !ok {
 		return
 	}
-	src := a.ooSourceFromRequest(r)
+	src := a.clientSourceFromRequest(r)
 	rawIDs := strings.TrimSpace(r.Get("ids").String())
 	if rawIDs == "" {
-		writeOOError(r, http.StatusBadRequest, "invalid_ids", "ids 参数不能为空")
+		writeClientError(r, http.StatusBadRequest, "invalid_ids", "ids 参数不能为空")
 		return
 	}
 	parts := strings.Split(rawIDs, ",")
 	tracks, err := a.registry.GetTracks(r.Context(), src, parts)
 	if err != nil {
-		writeOOError(r, http.StatusBadGateway, "tracks_failed", err.Error())
+		writeClientError(r, http.StatusBadGateway, "tracks_failed", err.Error())
 		return
 	}
-	items := make([]ooSongDTO, 0, len(tracks))
+	items := make([]clientSongDTO, 0, len(tracks))
 	for _, t := range tracks {
-		items = append(items, toOOSongDTO(t))
+		items = append(items, toClientSongDTO(t))
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source": domain.ToOOMusicSource(src),
+		"source": domain.ToClientSource(src),
 		"items":  items,
 	})
 }
 
-func (a *API) ooHandlePlayback(r *Request) {
-	if _, ok := a.ooAuthenticateClient(r, false); !ok {
+func (a *API) clientHandlePlayback(r *Request) {
+	if _, ok := a.authenticateClient(r, false); !ok {
 		return
 	}
-	src := a.ooSourceFromRequest(r)
+	src := a.clientSourceFromRequest(r)
 	songIDStr := strings.TrimSpace(r.Get("song_id").String())
 	if songIDStr == "" {
-		writeOOError(r, http.StatusBadRequest, "invalid_song_id", "song_id 不能为空")
+		writeClientError(r, http.StatusBadRequest, "invalid_song_id", "song_id 不能为空")
 		return
 	}
 	cfg, _ := a.st.GetSettings(r.Context())
@@ -338,29 +335,29 @@ func (a *API) ooHandlePlayback(r *Request) {
 	attempts := make([]map[string]string, 0, len(res.Attempts))
 	for _, att := range res.Attempts {
 		attempts = append(attempts, map[string]string{
-			"quality": domain.ToOOMusicQuality(att.Quality),
+			"quality": domain.ToClientQuality(att.Quality),
 			"reason":  att.Provider + ":" + att.Status + ":" + att.Reason,
 		})
 	}
 	r.Response.Header().Set("Cache-Control", "no-store")
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":           domain.ToOOMusicSource(src),
+		"source":           domain.ToClientSource(src),
 		"songId":           songIDOut,
 		"available":        res.Available,
 		"url":              res.URL,
 		"proxyUrl":         res.ProxyURL,
-		"quality":          domain.ToOOMusicQuality(res.Quality),
+		"quality":          domain.ToClientQuality(res.Quality),
 		"resolvedProvider": res.ResolvedProvider,
 		"reason":           res.Reason,
 		"attempts":         attempts,
 	})
 }
 
-func (a *API) ooHandleLyrics(r *Request) {
-	if _, ok := a.ooAuthenticateClient(r, false); !ok {
+func (a *API) clientHandleLyrics(r *Request) {
+	if _, ok := a.authenticateClient(r, false); !ok {
 		return
 	}
-	src := a.ooSourceFromRequest(r)
+	src := a.clientSourceFromRequest(r)
 	songIDStr := strings.TrimSpace(r.Get("song_id").String())
 	mid := strings.TrimSpace(r.Get("mid").String())
 	name := strings.TrimSpace(r.Get("name").String())
@@ -372,7 +369,7 @@ func (a *API) ooHandleLyrics(r *Request) {
 	t.EnsureNormalized()
 	lyr, err := a.registry.GetLyrics(r.Context(), t)
 	if err != nil {
-		writeOOError(r, http.StatusBadGateway, "lyrics_failed", err.Error())
+		writeClientError(r, http.StatusBadGateway, "lyrics_failed", err.Error())
 		return
 	}
 	var songIDOut any = songIDStr
@@ -380,7 +377,7 @@ func (a *API) ooHandleLyrics(r *Request) {
 		songIDOut = t.NumericID
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":       domain.ToOOMusicSource(src),
+		"source":       domain.ToClientSource(src),
 		"songId":       songIDOut,
 		"songMid":      lyr.SongMid,
 		"title":        lyr.Title,
@@ -391,11 +388,11 @@ func (a *API) ooHandleLyrics(r *Request) {
 	})
 }
 
-func (a *API) ooHandleMV(r *Request) {
-	if _, ok := a.ooAuthenticateClient(r, false); !ok {
+func (a *API) clientHandleMV(r *Request) {
+	if _, ok := a.authenticateClient(r, false); !ok {
 		return
 	}
-	src := a.ooSourceFromRequest(r)
+	src := a.clientSourceFromRequest(r)
 	songIDStr := strings.TrimSpace(r.Get("song_id").String())
 	vid := strings.TrimSpace(r.Get("vid").String())
 	if vid == "" {
@@ -403,7 +400,7 @@ func (a *API) ooHandleMV(r *Request) {
 	}
 	mv, err := a.registry.GetMV(r.Context(), src, songIDStr, vid)
 	if err != nil {
-		writeOOError(r, http.StatusBadGateway, "mv_failed", err.Error())
+		writeClientError(r, http.StatusBadGateway, "mv_failed", err.Error())
 		return
 	}
 	var songIDOut any
@@ -412,7 +409,7 @@ func (a *API) ooHandleMV(r *Request) {
 	}
 	r.Response.Header().Set("Cache-Control", "no-store")
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":          domain.ToOOMusicSource(src),
+		"source":          domain.ToClientSource(src),
 		"songId":          songIDOut,
 		"vid":             mv.VID,
 		"available":       mv.Available,
@@ -428,60 +425,60 @@ func (a *API) ooHandleMV(r *Request) {
 	})
 }
 
-func (a *API) ooHandleClientAccount(r *Request) {
-	acc, ok := a.ooAuthenticateClient(r, true)
+func (a *API) clientHandleClientAccount(r *Request) {
+	acc, ok := a.authenticateClient(r, true)
 	if !ok {
 		return
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":    domain.ToOOMusicSource(acc.Source),
+		"source":    domain.ToClientSource(acc.Source),
 		"accountId": acc.AccountID,
 		"nickname":  acc.Nickname,
 		"avatarUrl": acc.AvatarURL,
 	})
 }
 
-func (a *API) ooHandleClientPlaylists(r *Request) {
-	acc, ok := a.ooAuthenticateClient(r, true)
+func (a *API) clientHandleClientPlaylists(r *Request) {
+	acc, ok := a.authenticateClient(r, true)
 	if !ok {
 		return
 	}
 	pls, err := a.registry.GetUserRemotePlaylists(r.Context(), acc)
 	if err != nil {
-		writeOOError(r, http.StatusBadGateway, "playlists_failed", err.Error())
+		writeClientError(r, http.StatusBadGateway, "playlists_failed", err.Error())
 		return
 	}
 	for i := range pls {
-		pls[i].Source = domain.ToOOMusicSource(pls[i].Source)
+		pls[i].Source = domain.ToClientSource(pls[i].Source)
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":    domain.ToOOMusicSource(acc.Source),
+		"source":    domain.ToClientSource(acc.Source),
 		"playlists": pls,
 	})
 }
 
-func (a *API) ooHandleClientPlaylistTracks(r *Request) {
-	acc, ok := a.ooAuthenticateClient(r, true)
+func (a *API) clientHandleClientPlaylistTracks(r *Request) {
+	acc, ok := a.authenticateClient(r, true)
 	if !ok {
 		return
 	}
 	tracks, err := a.registry.GetRemotePlaylistTracks(r.Context(), acc, r.Get("id").String())
 	if err != nil {
-		writeOOError(r, http.StatusBadGateway, "playlist_tracks_failed", err.Error())
+		writeClientError(r, http.StatusBadGateway, "playlist_tracks_failed", err.Error())
 		return
 	}
-	items := make([]ooSongDTO, 0, len(tracks))
+	items := make([]clientSongDTO, 0, len(tracks))
 	for _, t := range tracks {
-		items = append(items, toOOSongDTO(t))
+		items = append(items, toClientSongDTO(t))
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source": domain.ToOOMusicSource(acc.Source),
+		"source": domain.ToClientSource(acc.Source),
 		"items":  items,
 	})
 }
 
-func (a *API) ooHandleImportPlaylistLink(r *Request) {
-	if _, ok := a.ooAuthenticateClient(r, false); !ok {
+func (a *API) clientHandleImportPlaylistLink(r *Request) {
+	if _, ok := a.authenticateClient(r, false); !ok {
 		return
 	}
 	var req struct {
@@ -489,20 +486,20 @@ func (a *API) ooHandleImportPlaylistLink(r *Request) {
 		Input  string `json:"input"`
 	}
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
 	src, name, tracks, err := a.registry.ImportPlaylistByLink(r.Context(), req.Source, req.Input)
 	if err != nil {
-		writeOOError(r, http.StatusBadRequest, "import_link_failed", err.Error())
+		writeClientError(r, http.StatusBadRequest, "import_link_failed", err.Error())
 		return
 	}
-	items := make([]ooSongDTO, 0, len(tracks))
+	items := make([]clientSongDTO, 0, len(tracks))
 	for _, t := range tracks {
-		items = append(items, toOOSongDTO(t))
+		items = append(items, toClientSongDTO(t))
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source": domain.ToOOMusicSource(src),
+		"source": domain.ToClientSource(src),
 		"name":   name,
 		"items":  items,
 	})
@@ -513,8 +510,8 @@ func parseKugouLiteMode(raw string) bool {
 	return m != "standard" && m != "std" && m != "1005"
 }
 
-func (a *API) ooHandleStartQR(r *Request) {
-	src := a.ooSourceFromRequest(r)
+func (a *API) clientHandleStartQR(r *Request) {
+	src := a.clientSourceFromRequest(r)
 	ip := clientIPFromRequest(r)
 	limit := 15
 	scope := "qr_start"
@@ -523,7 +520,7 @@ func (a *API) ooHandleStartQR(r *Request) {
 		scope = "qr_start_qs"
 	}
 	if !a.loginLimiter.Allow(scope, ip, limit, time.Minute) {
-		writeOOError(r, http.StatusTooManyRequests, "rate_limited", "请求过于频繁，请 1 分钟后再试")
+		writeClientError(r, http.StatusTooManyRequests, "rate_limited", "请求过于频繁，请 1 分钟后再试")
 		return
 	}
 	mode := strings.TrimSpace(r.Get("mode").String())
@@ -537,10 +534,10 @@ func (a *API) ooHandleStartQR(r *Request) {
 	}
 	view, err := a.registry.StartQRSessionWithMode(r.Context(), src, mode)
 	if err != nil {
-		writeOOError(r, http.StatusBadGateway, "qr_start_failed", err.Error())
+		writeClientError(r, http.StatusBadGateway, "qr_start_failed", err.Error())
 		return
 	}
-	ooSrc := domain.ToOOMusicSource(src)
+	ooSrc := domain.ToClientSource(src)
 	resp := map[string]any{
 		"sessionId": view.SessionID,
 		"source":    ooSrc,
@@ -555,12 +552,12 @@ func (a *API) ooHandleStartQR(r *Request) {
 	writeRawJSON(r, http.StatusCreated, resp)
 }
 
-func (a *API) ooHandleQRImage(r *Request) {
-	src := a.ooSourceFromRequest(r)
+func (a *API) clientHandleQRImage(r *Request) {
+	src := a.clientSourceFromRequest(r)
 	id := r.Get("id").String()
 	img, err := a.registry.GetQRImage(src, id)
 	if err != nil {
-		writeOOError(r, http.StatusNotFound, "session_not_found", err.Error())
+		writeClientError(r, http.StatusNotFound, "session_not_found", err.Error())
 		return
 	}
 	r.Response.Header().Set("Content-Type", "image/png")
@@ -568,16 +565,16 @@ func (a *API) ooHandleQRImage(r *Request) {
 	r.Response.Write(img)
 }
 
-func (a *API) ooHandlePollQR(r *Request) {
-	src := a.ooSourceFromRequest(r)
+func (a *API) clientHandlePollQR(r *Request) {
+	src := a.clientSourceFromRequest(r)
 	id := r.Get("id").String()
 	// Client login binds personal account (pool_enabled=false unless admin adds to shared pool).
 	view, err := a.registry.PollQRSession(r.Context(), src, id, false, 0)
 	if err != nil {
-		writeOOError(r, http.StatusNotFound, "session_not_found", err.Error())
+		writeClientError(r, http.StatusNotFound, "session_not_found", err.Error())
 		return
 	}
-	ooSrc := domain.ToOOMusicSource(src)
+	ooSrc := domain.ToClientSource(src)
 	resp := map[string]any{
 		"sessionId": view.SessionID,
 		"source":    ooSrc,
@@ -601,24 +598,24 @@ func (a *API) ooHandlePollQR(r *Request) {
 	writeRawJSON(r, http.StatusOK, resp)
 }
 
-func (a *API) ooHandleCancelQR(r *Request) {
-	src := a.ooSourceFromRequest(r)
+func (a *API) clientHandleCancelQR(r *Request) {
+	src := a.clientSourceFromRequest(r)
 	_ = a.registry.CancelQRSession(src, r.Get("id").String())
 	r.Response.WriteHeader(http.StatusNoContent)
 }
 
-func (a *API) ooHandleKuwoCaptcha(r *Request) {
+func (a *API) clientHandleKuwoCaptcha(r *Request) {
 	info, err := a.registry.Kuwo().GetCaptcha(r.Context())
 	if err != nil {
-		writeOOError(r, http.StatusBadGateway, "kuwo_captcha_failed", err.Error())
+		writeClientError(r, http.StatusBadGateway, "kuwo_captcha_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, info)
 }
 
-func (a *API) ooHandleKuwoSMS(r *Request) {
+func (a *API) clientHandleKuwoSMS(r *Request) {
 	if !a.loginLimiter.Allow("sms_send", clientIPFromRequest(r), 6, time.Minute) {
-		writeOOError(r, http.StatusTooManyRequests, "rate_limited", "短信发送过于频繁，请稍后再试")
+		writeClientError(r, http.StatusTooManyRequests, "rate_limited", "短信发送过于频繁，请稍后再试")
 		return
 	}
 	var req struct {
@@ -629,32 +626,32 @@ func (a *API) ooHandleKuwoSMS(r *Request) {
 		CaptchaCode     string `json:"captchaCode"`
 	}
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
 	token := firstNonEmptyStr(req.VerifyCodeToken, req.CaptchaToken)
 	code := firstNonEmptyStr(req.VerifyCode, req.CaptchaCode)
 	tm, err := a.registry.Kuwo().SendSMS(r.Context(), req.Mobile, token, code)
 	if err != nil {
-		writeOOError(r, http.StatusBadRequest, "kuwo_sms_failed", err.Error())
+		writeClientError(r, http.StatusBadRequest, "kuwo_sms_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, map[string]string{"tm": tm})
 }
 
-func (a *API) ooHandleKuwoSubmit(r *Request) {
+func (a *API) clientHandleKuwoSubmit(r *Request) {
 	var req registry.KuwoLoginInput
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
 	acc, rawKey, err := a.registry.LoginKuwo(r.Context(), req, false, 0)
 	if err != nil {
-		writeOOError(r, http.StatusBadRequest, "kuwo_login_failed", err.Error())
+		writeClientError(r, http.StatusBadRequest, "kuwo_login_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":    domain.ToOOMusicSource(acc.Source),
+		"source":    domain.ToClientSource(acc.Source),
 		"accountId": acc.AccountID,
 		"accessKey": rawKey,
 		"nickname":  acc.Nickname,
@@ -662,21 +659,21 @@ func (a *API) ooHandleKuwoSubmit(r *Request) {
 	})
 }
 
-func (a *API) ooHandleMiguCaptcha(r *Request) {
+func (a *API) clientHandleMiguCaptcha(r *Request) {
 	sessionID := strings.TrimSpace(r.Get("sessionId").String())
 	mode := strings.TrimSpace(r.Get("mode", "sms").String())
 	showType := r.Get("showType", 0).Int()
 	info, err := a.registry.Migu().GetCaptcha(r.Context(), sessionID, mode, showType)
 	if err != nil {
-		writeOOError(r, http.StatusBadGateway, "migu_captcha_failed", err.Error())
+		writeClientError(r, http.StatusBadGateway, "migu_captcha_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, info)
 }
 
-func (a *API) ooHandleMiguSMS(r *Request) {
+func (a *API) clientHandleMiguSMS(r *Request) {
 	if !a.loginLimiter.Allow("sms_send", clientIPFromRequest(r), 6, time.Minute) {
-		writeOOError(r, http.StatusTooManyRequests, "rate_limited", "短信发送过于频繁，请稍后再试")
+		writeClientError(r, http.StatusTooManyRequests, "rate_limited", "短信发送过于频繁，请稍后再试")
 		return
 	}
 	var req struct {
@@ -685,7 +682,7 @@ func (a *API) ooHandleMiguSMS(r *Request) {
 		Captcha   string `json:"captcha"`
 	}
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
 	res, err := a.registry.Migu().SendSMS(r.Context(), req.SessionID, req.Mobile, req.Captcha)
@@ -704,16 +701,16 @@ func (a *API) ooHandleMiguSMS(r *Request) {
 			})
 			return
 		}
-		writeOOError(r, http.StatusBadRequest, "migu_sms_failed", err.Error())
+		writeClientError(r, http.StatusBadRequest, "migu_sms_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, res)
 }
 
-func (a *API) ooHandleMiguSubmit(r *Request) {
+func (a *API) clientHandleMiguSubmit(r *Request) {
 	var req registry.MiguLoginInput
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
 	acc, rawKey, err := a.registry.LoginMigu(r.Context(), req, false, 0)
@@ -732,11 +729,11 @@ func (a *API) ooHandleMiguSubmit(r *Request) {
 			})
 			return
 		}
-		writeOOError(r, http.StatusBadRequest, "migu_login_failed", err.Error())
+		writeClientError(r, http.StatusBadRequest, "migu_login_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":    domain.ToOOMusicSource(acc.Source),
+		"source":    domain.ToClientSource(acc.Source),
 		"accountId": acc.AccountID,
 		"accessKey": rawKey,
 		"nickname":  acc.Nickname,
@@ -744,9 +741,9 @@ func (a *API) ooHandleMiguSubmit(r *Request) {
 	})
 }
 
-func (a *API) ooHandleKugouSMS(r *Request) {
+func (a *API) clientHandleKugouSMS(r *Request) {
 	if !a.loginLimiter.Allow("sms_send", clientIPFromRequest(r), 6, time.Minute) {
-		writeOOError(r, http.StatusTooManyRequests, "rate_limited", "短信发送过于频繁，请稍后再试")
+		writeClientError(r, http.StatusTooManyRequests, "rate_limited", "短信发送过于频繁，请稍后再试")
 		return
 	}
 	var req struct {
@@ -754,18 +751,18 @@ func (a *API) ooHandleKugouSMS(r *Request) {
 		Mode   string `json:"mode"`
 	}
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
 	lite := parseKugouLiteMode(req.Mode)
 	if err := a.registry.Kugou().SendSMSCodeWithMode(r.Context(), req.Mobile, lite); err != nil {
-		writeOOError(r, http.StatusBadRequest, "kugou_sms_failed", err.Error())
+		writeClientError(r, http.StatusBadRequest, "kugou_sms_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{"sent": true})
 }
 
-func (a *API) ooHandleKugouSubmit(r *Request) {
+func (a *API) clientHandleKugouSubmit(r *Request) {
 	var req struct {
 		Mobile  string `json:"mobile"`
 		SMSCode string `json:"smsCode"`
@@ -773,17 +770,17 @@ func (a *API) ooHandleKugouSubmit(r *Request) {
 		Mode    string `json:"mode"`
 	}
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
 	lite := parseKugouLiteMode(req.Mode)
 	acc, rawKey, err := a.registry.LoginKugouSMSWithMode(r.Context(), req.Mobile, firstNonEmptyStr(req.SMSCode, req.Code), lite, false, 0)
 	if err != nil {
-		writeOOError(r, http.StatusBadRequest, "kugou_login_failed", err.Error())
+		writeClientError(r, http.StatusBadRequest, "kugou_login_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":    domain.ToOOMusicSource(acc.Source),
+		"source":    domain.ToClientSource(acc.Source),
 		"accountId": acc.AccountID,
 		"accessKey": rawKey,
 		"nickname":  acc.Nickname,
@@ -791,9 +788,9 @@ func (a *API) ooHandleKugouSubmit(r *Request) {
 	})
 }
 
-func (a *API) ooHandleNetEaseSMS(r *Request) {
+func (a *API) clientHandleNetEaseSMS(r *Request) {
 	if !a.loginLimiter.Allow("sms_send", clientIPFromRequest(r), 6, time.Minute) {
-		writeOOError(r, http.StatusTooManyRequests, "rate_limited", "短信发送过于频繁，请稍后再试")
+		writeClientError(r, http.StatusTooManyRequests, "rate_limited", "短信发送过于频繁，请稍后再试")
 		return
 	}
 	var req struct {
@@ -801,17 +798,17 @@ func (a *API) ooHandleNetEaseSMS(r *Request) {
 		CountryCode string `json:"countryCode"`
 	}
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
-	if err := a.registry.OOPool().SendNetEaseSMS(r.Context(), req.Mobile, req.CountryCode); err != nil {
-		writeOOError(r, http.StatusBadRequest, "netease_sms_failed", err.Error())
+	if err := a.registry.AccountPool().SendNetEaseSMS(r.Context(), req.Mobile, req.CountryCode); err != nil {
+		writeClientError(r, http.StatusBadRequest, "netease_sms_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{"sent": true})
 }
 
-func (a *API) ooHandleNetEaseSubmit(r *Request) {
+func (a *API) clientHandleNetEaseSubmit(r *Request) {
 	var req struct {
 		Mobile      string `json:"mobile"`
 		SMSCode     string `json:"smsCode"`
@@ -819,16 +816,16 @@ func (a *API) ooHandleNetEaseSubmit(r *Request) {
 		CountryCode string `json:"countryCode"`
 	}
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
 	acc, rawKey, err := a.registry.LoginNetEaseSMS(r.Context(), req.Mobile, firstNonEmptyStr(req.SMSCode, req.Code), req.CountryCode, false, 0)
 	if err != nil {
-		writeOOError(r, http.StatusBadRequest, "netease_login_failed", err.Error())
+		writeClientError(r, http.StatusBadRequest, "netease_login_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":    domain.ToOOMusicSource(acc.Source),
+		"source":    domain.ToClientSource(acc.Source),
 		"accountId": acc.AccountID,
 		"accessKey": rawKey,
 		"nickname":  acc.Nickname,
@@ -836,22 +833,22 @@ func (a *API) ooHandleNetEaseSubmit(r *Request) {
 	})
 }
 
-func (a *API) ooHandleCookieLogin(r *Request) {
+func (a *API) clientHandleCookieLogin(r *Request) {
 	var req registry.CookieBindInput
 	if err := json.Unmarshal(r.GetBody(), &req); err != nil {
-		writeOOError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
+		writeClientError(r, http.StatusBadRequest, "invalid_request", "请求参数无效")
 		return
 	}
 	if req.Source == "" {
-		req.Source = a.ooSourceFromRequest(r)
+		req.Source = a.clientSourceFromRequest(r)
 	}
 	acc, rawKey, err := a.registry.BindCookieAccount(r.Context(), req, false, 0)
 	if err != nil {
-		writeOOError(r, http.StatusBadRequest, "cookie_login_failed", err.Error())
+		writeClientError(r, http.StatusBadRequest, "cookie_login_failed", err.Error())
 		return
 	}
 	writeRawJSON(r, http.StatusOK, map[string]any{
-		"source":    domain.ToOOMusicSource(acc.Source),
+		"source":    domain.ToClientSource(acc.Source),
 		"accountId": acc.AccountID,
 		"accessKey": rawKey,
 		"nickname":  acc.Nickname,
@@ -859,16 +856,16 @@ func (a *API) ooHandleCookieLogin(r *Request) {
 	})
 }
 
-func (a *API) ooHandleAppUpdate(r *Request) {
+func (a *API) clientHandleAppUpdate(r *Request) {
 	platform := strings.ToLower(strings.TrimSpace(r.Get("platform").String()))
 	build := r.Get("build", 0).Int()
 	if platform == "" {
-		writeOOError(r, http.StatusBadRequest, "invalid_platform", "platform 不能为空")
+		writeClientError(r, http.StatusBadRequest, "invalid_platform", "platform 不能为空")
 		return
 	}
 	rel, ok, err := a.st.LatestAppRelease(r.Context(), platform, build)
 	if err != nil {
-		writeOOError(r, http.StatusInternalServerError, "update_check_failed", err.Error())
+		writeClientError(r, http.StatusInternalServerError, "update_check_failed", err.Error())
 		return
 	}
 	if !ok {
@@ -885,7 +882,7 @@ func (a *API) ooHandleAppUpdate(r *Request) {
 	})
 }
 
-func writeOOError(r *Request, status int, code, message string) {
+func writeClientError(r *Request, status int, code, message string) {
 	writeRawJSON(r, status, map[string]any{
 		"error": map[string]string{
 			"code":    code,

@@ -32,7 +32,7 @@ type PluginSettings struct {
 	EnableWebPlayer   bool   `json:"enableWebPlayer"`   // Serve built-in Web Player PWA at /music/
 
 	// Auth & Security Policies
-	PublicAPIRequireAuth bool   `json:"publicApiRequireAuth"` // oo-music compatible switch
+	PublicAPIRequireAuth bool   `json:"publicApiRequireAuth"` // client API authentication switch
 	PlayerAuthMode       string `json:"playerAuthMode"`       // open | passcode | member
 	PlayerPasscodeHash   string `json:"playerPasscodeHash,omitempty"`
 	AllowMemberRegister  bool   `json:"allowMemberRegister"`
@@ -42,7 +42,7 @@ type PluginSettings struct {
 	// Playback Resolver Strategy
 	DefaultQuality         string   `json:"defaultQuality"`         // flac | 320k | 128k | master
 	PlaybackPriorityPolicy string   `json:"playbackPriorityPolicy"` // zero_js_first | http_first | pool_first | custom
-	ProviderOrder          []string `json:"providerOrder"`          // default: ["lxserver", "http_template", "oomusic", "lx_sandbox"]
+	ProviderOrder          []string `json:"providerOrder"`          // default: ["lxserver", "http_template", "account_pool", "lx_sandbox"]
 	ResolveBudgetMs        int      `json:"resolveBudgetMs"`
 	ProbeTimeoutMs         int      `json:"probeTimeoutMs"`
 	AllowQualityFallback   bool     `json:"allowQualityFallback"`
@@ -87,7 +87,7 @@ func DefaultSettings() PluginSettings {
 		EnableLXSandbox:       false, // Safe by default; super admin must explicitly opt in
 		DefaultQuality:         "flac",
 		PlaybackPriorityPolicy: "zero_js_first",
-		ProviderOrder:          []string{"lxserver", "http_template", "oomusic", "lx_sandbox"},
+		ProviderOrder:          []string{"lxserver", "http_template", "account_pool", "lx_sandbox"},
 		ResolveBudgetMs:       8000,
 		ProbeTimeoutMs:        2500,
 		AllowQualityFallback:  true,
@@ -116,16 +116,16 @@ func DefaultSettings() PluginSettings {
 func ProviderOrderForPolicy(policy string) []string {
 	switch strings.ToLower(strings.TrimSpace(policy)) {
 	case "http_first":
-		return []string{"http_template", "lxserver", "oomusic", "lx_sandbox"}
+		return []string{"http_template", "lxserver", "account_pool", "lx_sandbox"}
 	case "pool_first":
-		return []string{"oomusic", "lxserver", "http_template", "lx_sandbox"}
+		return []string{"account_pool", "lxserver", "http_template", "lx_sandbox"}
 	default:
-		return []string{"lxserver", "http_template", "oomusic", "lx_sandbox"}
+		return []string{"lxserver", "http_template", "account_pool", "lx_sandbox"}
 	}
 }
 
 func isLegacyDefaultProviderOrder(order []string) bool {
-	legacy := []string{"oomusic", "http_template", "lx_sandbox", "lxserver"}
+	legacy := []string{"account_pool", "http_template", "lx_sandbox", "lxserver"}
 	if len(order) != len(legacy) {
 		return false
 	}
@@ -170,7 +170,7 @@ func (s *PluginSettings) Sanitize() {
 		}
 	default:
 		// Legacy rows without playbackPriorityPolicy: seamlessly migrate untouched legacy default
-		// ["oomusic","http_template","lx_sandbox","lxserver"] to zero_js_first across all 6 platforms.
+		// ["account_pool","http_template","lx_sandbox","lxserver"] to zero_js_first across all 6 platforms.
 		if len(s.ProviderOrder) == 0 || isLegacyDefaultProviderOrder(s.ProviderOrder) {
 			s.PlaybackPriorityPolicy = "zero_js_first"
 			s.ProviderOrder = ProviderOrderForPolicy("zero_js_first")

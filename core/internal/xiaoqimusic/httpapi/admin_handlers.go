@@ -19,7 +19,7 @@ import (
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/lxsandbox"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/lxserver"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/migu"
-	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic"
+	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/registry"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
 )
@@ -106,7 +106,7 @@ func (a *API) registerAdmin(admin *RouterGroup) {
 	admin.POST("/members", a.adminCreateMember)
 	admin.PATCH("/members/:id/status", a.adminSetMemberStatus)
 
-	// oo-music Flutter Client Releases
+	// XiaoQiMusic Flutter Client Releases
 	admin.GET("/app-releases", a.adminListReleases)
 	admin.POST("/app-releases", a.adminCreateRelease)
 	admin.DELETE("/app-releases/:id", a.adminDeleteRelease)
@@ -455,7 +455,7 @@ func (a *API) adminShareAccountVIP(r *Request) {
 		ForceCreate bool `json:"forceCreate"`
 	}
 	_ = json.Unmarshal(r.GetBody(), &req)
-	res, err := a.registry.OOPool().ShareExperienceCardFromAccount(r.Context(), id, req.ForceCreate)
+	res, err := a.registry.AccountPool().ShareExperienceCardFromAccount(r.Context(), id, req.ForceCreate)
 	if err != nil {
 		writeAdminErr(r, http.StatusBadRequest, err.Error())
 		return
@@ -740,7 +740,7 @@ func (a *API) adminNetEaseSMS(r *Request) {
 		writeAdminErr(r, http.StatusBadRequest, "参数无效")
 		return
 	}
-	if err := a.registry.OOPool().SendNetEaseSMS(r.Context(), req.Mobile, req.CountryCode); err != nil {
+	if err := a.registry.AccountPool().SendNetEaseSMS(r.Context(), req.Mobile, req.CountryCode); err != nil {
 		writeAdminErr(r, http.StatusBadRequest, err.Error())
 		return
 	}
@@ -783,7 +783,7 @@ func (a *API) adminListQQExperienceCards(r *Request) {
 		writeAdminErr(r, http.StatusInternalServerError, err.Error())
 		return
 	}
-	summary, err := a.registry.OOPool().GetQQExperienceCardSummary(ctx)
+	summary, err := a.registry.AccountPool().GetQQExperienceCardSummary(ctx)
 	if err != nil {
 		writeAdminErr(r, http.StatusInternalServerError, err.Error())
 		return
@@ -827,7 +827,7 @@ func (a *API) adminAddQQExperienceCards(r *Request) {
 	if req.CheckNow != nil {
 		checkNow = *req.CheckNow
 	}
-	saved, parseErrs, err := a.registry.OOPool().AddExperienceCardLinks(r.Context(), allLinks, req.Source, checkNow)
+	saved, parseErrs, err := a.registry.AccountPool().AddExperienceCardLinks(r.Context(), allLinks, req.Source, checkNow)
 	if err != nil {
 		writeAdminErr(r, http.StatusBadRequest, err.Error())
 		return
@@ -844,7 +844,7 @@ func (a *API) adminCheckQQExperienceCard(r *Request) {
 		AccountID int64 `json:"accountId"`
 	}
 	_ = json.Unmarshal(r.GetBody(), &req)
-	card, live, err := a.registry.OOPool().CheckQQExperienceCardByDBID(r.Context(), id, req.AccountID)
+	card, live, err := a.registry.AccountPool().CheckQQExperienceCardByDBID(r.Context(), id, req.AccountID)
 	if err != nil {
 		writeAdminErrWithData(r, http.StatusBadGateway, err.Error(), map[string]any{"card": card})
 		return
@@ -896,7 +896,7 @@ func (a *API) adminClaimQQExperienceCard(r *Request) {
 		writeAdminErr(r, http.StatusBadRequest, "参数无效")
 		return
 	}
-	attempt, acc, err := a.registry.OOPool().ClaimQQExperienceCardForAccount(r.Context(), req.CardDBID, req.Link, req.AccountID, "manual")
+	attempt, acc, err := a.registry.AccountPool().ClaimQQExperienceCardForAccount(r.Context(), req.CardDBID, req.Link, req.AccountID, "manual")
 	if err != nil {
 		writeAdminErrWithData(r, http.StatusBadRequest, firstNonEmptyStr(attempt.Message, err.Error()), map[string]any{
 			"attempt": attempt,
@@ -918,7 +918,7 @@ func (a *API) adminRelayQQExperienceCards(r *Request) {
 		MaxClaims int    `json:"maxClaims"`
 	}
 	_ = json.Unmarshal(r.GetBody(), &req)
-	rep, err := a.registry.OOPool().RunQQExperienceCardRelay(r.Context(), oomusic.QQExperienceRelayOptions{
+	rep, err := a.registry.AccountPool().RunQQExperienceCardRelay(r.Context(), accountpool.QQExperienceRelayOptions{
 		Source:      req.Source,
 		TriggerMode: "manual_relay",
 		CardDBID:    req.CardDBID,
@@ -937,7 +937,7 @@ func (a *API) adminAutoIssueExperienceCards(r *Request) {
 		Source string `json:"source"` // "" (tx+wy) | tx | wy
 	}
 	_ = json.Unmarshal(r.GetBody(), &req)
-	rep, err := a.registry.OOPool().AutoIssueVIPExperienceCards(r.Context(), req.Source, "manual")
+	rep, err := a.registry.AccountPool().AutoIssueVIPExperienceCards(r.Context(), req.Source, "manual")
 	if err != nil {
 		writeAdminErrWithData(r, http.StatusBadRequest, err.Error(), rep)
 		return

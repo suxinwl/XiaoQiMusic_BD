@@ -1,4 +1,4 @@
-package oomusic
+package qqsdk
 
 // VipEntry 描述 QQ 音乐官方 VIP 购买入口。
 type VipEntry struct {

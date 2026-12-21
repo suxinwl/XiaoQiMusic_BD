@@ -1,7 +1,7 @@
-package oomusic
+package qqsdk
 
 import (
-	qqcrypto "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/qqsdk/internal/crypto"
+	qqcrypto "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/qqsdk/internal/crypto"
 )
 
 // DecryptRequestBase64ForTest decrypts an ag-1 base64 QQ request body in mock server tests.

@@ -21,7 +21,7 @@ import (
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/httpapi"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/media"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/lxsandbox"
-	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic"
+	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/registry"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/resolver"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
@@ -79,7 +79,7 @@ type Engine struct {
 	cacheMgr    *media.CacheManager
 	streamProxy *media.StreamProxy
 	coverProxy  *media.CoverProxy
-	ooPool      *oomusic.Pool
+	accountPool      *accountpool.Pool
 	lxMgr       *lxsandbox.Manager
 	reg         *registry.Registry
 	res         *resolver.Resolver
@@ -199,14 +199,14 @@ func (e *Engine) Start(cfg StartConfig) (EngineStatus, error) {
 	streamProxy := media.NewStreamProxy(netPool, signer, cacheMgr)
 	coverProxy := media.NewCoverProxy(netPool, signer, dataDir, settings.CoverConcurrencyLimit)
 
-	ooPool, err := oomusic.NewPool(st, netPool, logger)
+	accountPool, err := accountpool.NewPool(st, netPool, logger)
 	if err != nil {
 		cancel()
 		_ = sqlDB.Close()
 		return EngineStatus{OK: false, Error: err.Error()}, fmt.Errorf("init music pool: %w", err)
 	}
 	if cfg.EnableBackground {
-		ooPool.StartBackgroundLoops(ctx)
+		accountPool.StartBackgroundLoops(ctx)
 	}
 
 	lxMgr := lxsandbox.NewManager(st, netPool, dataDir)
@@ -226,7 +226,7 @@ func (e *Engine) Start(cfg StartConfig) (EngineStatus, error) {
 		}
 	}()
 
-	reg := registry.NewRegistry(st, netPool, ooPool, lxMgr)
+	reg := registry.NewRegistry(st, netPool, accountPool, lxMgr)
 	res := resolver.New(st, netPool, signer, cacheMgr, reg, musicBasePath)
 	sub := subsonic.NewHandler(st, reg, res, streamProxy, coverProxy)
 	api := httpapi.New(st, netPool, cacheMgr, streamProxy, coverProxy, reg, res, sub, cfg.PublicDir, musicBasePath)
@@ -252,7 +252,7 @@ func (e *Engine) Start(cfg StartConfig) (EngineStatus, error) {
 	e.cacheMgr = cacheMgr
 	e.streamProxy = streamProxy
 	e.coverProxy = coverProxy
-	e.ooPool = ooPool
+	e.accountPool = accountPool
 	e.lxMgr = lxMgr
 	e.reg = reg
 	e.res = res

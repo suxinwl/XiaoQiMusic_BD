@@ -124,7 +124,7 @@ func (a *API) bindPublicGroup(group *RouterGroup) {
 	group.Use(func(c *gin.Context) {
 		c.Header("Access-Control-Allow-Origin", "*")
 		c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD")
-		c.Header("Access-Control-Allow-Headers", "Content-Type, X-Music-Token, X-Music-Passcode, X-Music-Guest-ID, X-Client-Platform, X-XiaoQi-Music-Source, X-XiaoQi-Music-Auth-Source, X-XiaoQi-Music-Account-ID, X-XiaoQi-Music-Access-Key, X-XiaoQi-Music-Auth-Account-ID, X-XiaoQi-Music-Auth-Access-Key, X-OO-Music-Source, X-OO-Music-Auth-Source, X-OO-Music-Account-ID, X-OO-Music-Access-Key, X-OO-Music-Auth-Account-ID, X-OO-Music-Auth-Access-Key, Range")
+		c.Header("Access-Control-Allow-Headers", "Content-Type, X-Music-Token, X-Music-Passcode, X-Music-Guest-ID, X-Client-Platform, X-XiaoQi-Music-Source, X-XiaoQi-Music-Auth-Source, X-XiaoQi-Music-Account-ID, X-XiaoQi-Music-Access-Key, X-XiaoQi-Music-Auth-Account-ID, X-XiaoQi-Music-Auth-Access-Key, Range")
 		if c.Request.Method == http.MethodOptions {
 			c.AbortWithStatus(http.StatusNoContent)
 			return
@@ -132,7 +132,7 @@ func (a *API) bindPublicGroup(group *RouterGroup) {
 		c.Next()
 	})
 
-	a.registerOOMusicCompat(group)
+	a.registerClientAPI(group)
 	a.registerPlayerV1(group)
 	a.registerMediaAndSubsonic(group)
 	a.registerWebPlayerSPA(group)

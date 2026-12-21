@@ -1,4 +1,4 @@
-package oomusic
+package accountpool
 
 import (
 	"context"
@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/domain"
-	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/netease"
-	qqsdk "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/oomusic/qqsdk"
+	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/netease"
+	qqsdk "github.com/xiaoqi-music/local-core/internal/xiaoqimusic/provider/accountpool/qqsdk"
 	"github.com/xiaoqi-music/local-core/internal/xiaoqimusic/store"
 )
 

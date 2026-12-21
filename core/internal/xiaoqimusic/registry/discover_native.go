@@ -662,8 +662,8 @@ func (r *Registry) nativeLeaderboardTracks(ctx context.Context, source, bangID s
 }
 
 func (r *Registry) fetchWYLeaderboardTracks(ctx context.Context, bangID string, page int) (domain.SearchResult, error) {
-	if r.ooPool != nil {
-		if _, tracks, err := r.ooPool.GetPublicPlaylist(ctx, domain.SourceWY, bangID); err == nil && len(tracks) > 0 {
+	if r.accountPool != nil {
+		if _, tracks, err := r.accountPool.GetPublicPlaylist(ctx, domain.SourceWY, bangID); err == nil && len(tracks) > 0 {
 			return paginateTracks(domain.SourceWY, tracks, page, 30), nil
 		}
 	}
@@ -1236,7 +1236,7 @@ func (r *Registry) nativeSongListDetail(ctx context.Context, source, listID stri
 	}
 	_, title, tracks, err := r.ImportPlaylistByLink(ctx, norm, listID)
 	if err != nil {
-		// Fallback to direct NetEase v6 playlist detail if ooPool failed.
+		// Fallback to direct NetEase v6 playlist detail if accountPool failed.
 		if norm == domain.SourceWY {
 			if sr, fbErr := r.fetchWYLeaderboardTracks(ctx, listID, page); fbErr == nil {
 				return domain.SongListDetail{

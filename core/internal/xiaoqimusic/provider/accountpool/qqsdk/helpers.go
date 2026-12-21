@@ -1,4 +1,4 @@
-package oomusic
+package qqsdk
 
 import (
 	"crypto/rand"
