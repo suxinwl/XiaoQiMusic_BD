@@ -1,12 +1,14 @@
 param(
-    [string]$OutRoot = "E:\XiaoQiMusic_BD\client\android\app\src\main\jniLibs",
+    [string]$OutRoot = "",
     [string]$NdkDir = "",
     [int]$ApiLevel = 24,
     [string[]]$Abis = @("arm64-v8a", "armeabi-v7a", "x86_64")
 )
 
 $ErrorActionPreference = "Stop"
-$CoreDir = Join-Path $PSScriptRoot "..\core"
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+if (-not $OutRoot) { $OutRoot = Join-Path $RepoRoot "client\android\app\src\main\jniLibs" }
+$CoreDir = Join-Path $RepoRoot "core"
 
 if (-not $NdkDir) {
     $sdk = $env:ANDROID_SDK_ROOT

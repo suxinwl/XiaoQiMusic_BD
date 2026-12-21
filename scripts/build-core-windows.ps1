@@ -1,10 +1,12 @@
 param(
-    [string]$OutDir = "E:\XiaoQiMusic_BD\client\windows\native",
+    [string]$OutDir = "",
     [string]$CC = "gcc"
 )
 
 $ErrorActionPreference = "Stop"
-$CoreDir = Join-Path $PSScriptRoot "..\core"
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+if (-not $OutDir) { $OutDir = Join-Path $RepoRoot "client\windows\native" }
+$CoreDir = Join-Path $RepoRoot "core"
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $OutDll = Join-Path $OutDir "xiaoqi_core.dll"
