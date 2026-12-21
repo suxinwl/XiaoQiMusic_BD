@@ -5,6 +5,8 @@ import '../platform/app_platform.dart';
 import '../services/app_update_service.dart';
 import '../storage/local_library_store.dart';
 import '../theme/app_theme.dart';
+import 'neko/neko_theme_preview_card.dart';
+import 'neko/neko_workshop_dialog.dart';
 
 /// 桌面端 / 平板端本地版设置页：内置 Go 引擎状态、后台配置入口、八套主题配色、平板移动增强与版本信息。
 class DesktopSettingsPage extends StatefulWidget {
@@ -15,6 +17,7 @@ class DesktopSettingsPage extends StatefulWidget {
     this.store,
     this.onServerChanged,
     this.onOpenLocalAdmin,
+    this.onOpenNekoWorkshop,
     this.desktopLyricsVisible = false,
     this.lockScreenLyricsEnabled = true,
     this.iosLiveActivityEnabled = false,
@@ -34,6 +37,7 @@ class DesktopSettingsPage extends StatefulWidget {
   final LocalLibraryStore? store;
   final VoidCallback? onServerChanged;
   final void Function({int initialTabIndex})? onOpenLocalAdmin;
+  final VoidCallback? onOpenNekoWorkshop;
   final bool desktopLyricsVisible;
   final bool lockScreenLyricsEnabled;
   final bool iosLiveActivityEnabled;
@@ -58,7 +62,12 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
 
   void _selectTheme(SuxinAccentTheme theme) {
     SuxinThemeController.instance.setAccent(theme);
-    widget.store?.setThemePreference(themeId: theme.id);
+    final preferred = theme.preferredAppearance;
+    SuxinThemeController.instance.setAppearance(preferred);
+    widget.store?.setThemePreference(
+      themeId: theme.id,
+      appearanceId: preferred.id,
+    );
     setState(() {});
   }
 
@@ -169,65 +178,9 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
               ),
               const SizedBox(height: 16),
 
-              // 2. Dual-axis 8 themes
+              // 2. Version card (always visible above fold)
               Container(
-                padding: const EdgeInsets.all(20),
-                decoration: appPanelDecoration(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Icon(
-                          Icons.palette_rounded,
-                          color: AppColors.accentStrong,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 9),
-                        Text(
-                          '八套主题配色与外观模式',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: <Widget>[
-                        for (final preset in SuxinAccentTheme.values)
-                          ChoiceChip(
-                            label: Text(preset.label),
-                            selected: themeCtrl.accent == preset,
-                            selectedColor: AppColors.accentSoft,
-                            onSelected: (_) => _selectTheme(preset),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    SegmentedButton<SuxinAppearance>(
-                      segments: <ButtonSegment<SuxinAppearance>>[
-                        for (final m in SuxinAppearance.values)
-                          ButtonSegment<SuxinAppearance>(
-                            value: m,
-                            label: Text(m.label),
-                          ),
-                      ],
-                      selected: <SuxinAppearance>{themeCtrl.appearance},
-                      onSelectionChanged: (set) => _selectAppearance(set.first),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // 3. Version card
-              Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(18),
                 decoration: appPanelDecoration(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,6 +205,211 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
                     Text(
                       '所有号池账号、音源节点、LX 脚本与歌单数据均安全保存在本机，不依赖任何第三方或官方服务器。',
                       style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 3. NekoGravity 8 themes + Codex-Manager miniature preview gallery & workshop
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: appPanelDecoration(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.palette_outlined,
+                          color: AppColors.accentStrong,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            '八套深浅主题与猫娘工坊',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          key: const ValueKey<String>(
+                            'settings-open-neko-workshop',
+                          ),
+                          onPressed: () {
+                            if (widget.onOpenNekoWorkshop != null) {
+                              widget.onOpenNekoWorkshop!();
+                            } else {
+                              showNekoWorkshopModal(
+                                context,
+                                onThemeSelected: _selectTheme,
+                              );
+                            }
+                          },
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 34),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.auto_awesome_outlined,
+                            size: 15,
+                          ),
+                          label: const Text('打开猫娘工坊'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: <Widget>[
+                        for (final preset in SuxinAccentTheme.values)
+                          Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              key: ValueKey<String>(
+                                'settings-theme-card-${preset.id}',
+                              ),
+                              onTap: () => _selectTheme(preset),
+                              borderRadius: BorderRadius.circular(12),
+                              child: AnimatedContainer(
+                                duration: AppDurations.fast,
+                                width: 172,
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: themeCtrl.accent == preset
+                                      ? AppColors.accentSoft
+                                      : AppColors.surfaceRaised,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: themeCtrl.accent == preset
+                                        ? AppColors.accent
+                                        : AppColors.border,
+                                    width: themeCtrl.accent == preset
+                                        ? 1.5
+                                        : 1.0,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: <Widget>[
+                                    NekoThemePreviewSwatch(
+                                      theme: preset,
+                                      width: 52,
+                                      height: 32,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            preset.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: AppColors.textPrimary,
+                                              fontSize: 12,
+                                              fontWeight:
+                                                  themeCtrl.accent == preset
+                                                  ? FontWeight.w800
+                                                  : FontWeight.w600,
+                                            ),
+                                          ),
+                                          Text(
+                                            preset.lockedByDefault
+                                                ? '浅色 · 保护锁'
+                                                : (preset.isLightNative
+                                                      ? '浅色'
+                                                      : '深色'),
+                                            style: TextStyle(
+                                              color: AppColors.textMuted,
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    if (themeCtrl.accent == preset)
+                                      Icon(
+                                        Icons.check_rounded,
+                                        size: 16,
+                                        color: AppColors.accentStrong,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: SegmentedButton<SuxinAppearance>(
+                            segments: <ButtonSegment<SuxinAppearance>>[
+                              for (final m in SuxinAppearance.values)
+                                ButtonSegment<SuxinAppearance>(
+                                  value: m,
+                                  label: Text(m.label),
+                                ),
+                            ],
+                            selected: <SuxinAppearance>{themeCtrl.appearance},
+                            onSelectionChanged: (set) =>
+                                _selectAppearance(set.first),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    AnimatedBuilder(
+                      animation: NekoWorkshopController.instance,
+                      builder: (context, _) {
+                        final workshop = NekoWorkshopController.instance;
+                        return Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            for (final p in CodexPanelPreset.values)
+                              ChoiceChip(
+                                label: Text(p.label),
+                                selected: workshop.panelPreset == p,
+                                selectedColor: AppColors.accentSoft,
+                                onSelected: (_) => workshop.setPanelPreset(p),
+                              ),
+                            FilterChip(
+                              label: const Text('动态壁纸'),
+                              selected: workshop.wallpaperEnabled,
+                              selectedColor: AppColors.accentSoft,
+                              onSelected: workshop.setWallpaperEnabled,
+                            ),
+                            FilterChip(
+                              label: const Text('60fps 粒子'),
+                              selected: workshop.particlesEnabled,
+                              selectedColor: AppColors.accentSoft,
+                              onSelected: workshop.setParticlesEnabled,
+                            ),
+                            FilterChip(
+                              label: const Text('右侧陪伴'),
+                              selected: workshop.peekerEnabled,
+                              selectedColor: AppColors.accentSoft,
+                              onSelected: workshop.setPeekerEnabled,
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),

@@ -84,8 +84,16 @@ func TestStoreAccountsPlaylistsMembersAndLogs(t *testing.T) {
 		t.Fatalf("save settings: %v", err)
 	}
 	cfg2, _ := st.GetSettings(ctx)
-	if cfg2.DefaultTheme != "violet" || !cfg2.PublicAPIRequireAuth || cfg2.PlaybackPriorityPolicy != "zero_js_first" {
-		t.Fatalf("settings did not persist: %+v", cfg2)
+	if cfg2.DefaultTheme != "gemini" || !cfg2.PublicAPIRequireAuth || cfg2.PlaybackPriorityPolicy != "zero_js_first" {
+		t.Fatalf("legacy violet should migrate to gemini and persist: %+v", cfg2)
+	}
+	cfg2.DefaultTheme = "cyber"
+	if err := st.SaveSettings(ctx, cfg2); err != nil {
+		t.Fatalf("save cyber theme: %v", err)
+	}
+	cfg3, _ := st.GetSettings(ctx)
+	if cfg3.DefaultTheme != "cyber" {
+		t.Fatalf("expected cyber theme to persist, got %+v", cfg3)
 	}
 
 	// 2. Pool account encryption, VIP selection & accessKey verification.

@@ -1,62 +1,67 @@
 import 'package:flutter/material.dart';
 
-/// 小柒音乐八套主题配色（极光 + 五套经典主题 + 素雅白 / 石墨黑纯色主题，与后台 / Web 播放器 100% 同步）。
+import 'neko_theme_data.dart';
+
+export 'neko_theme_data.dart';
+
+/// 小柒音乐·本地版 8 套深浅主题（融合 NekoGravity 对比度校准色板 + Codex-Manager 面板质感）。
+/// 主打 Gemini 星光猫（默认），另有纯白、樱粉、奶油布丁（浅色）与暗夜黑猫、赛博电玩、焦糖橘猫、抹茶森系（深色）。
 enum SuxinAccentTheme {
-  aurora(
-    'aurora',
-    '小柒极光',
-    Color(0xFF00E5B0),
-    Color(0xFF00C99B),
-    Color(0xFF7C4DFF),
-  ),
-  emerald(
-    'emerald',
-    '森之韵',
-    Color(0xFF34D399),
-    Color(0xFF10B981),
-    Color(0xFF06B6D4),
-  ),
-  blue(
-    'blue',
-    '深海谧',
-    Color(0xFF60A5FA),
-    Color(0xFF3B82F6),
-    Color(0xFF6366F1),
-  ),
-  amber(
-    'amber',
-    '暖阳愿',
-    Color(0xFFFBBF24),
-    Color(0xFFF59E0B),
-    Color(0xFFF97316),
-  ),
-  violet(
-    'violet',
-    '紫微星',
-    Color(0xFFA78BFA),
-    Color(0xFF8B5CF6),
-    Color(0xFFEC4899),
-  ),
-  rose(
-    'rose',
-    '绯红月',
-    Color(0xFFFB7185),
-    Color(0xFFF43F5E),
-    Color(0xFFA855F7),
+  gemini(
+    'gemini',
+    'Gemini 星光',
+    Color(0xFF9C94FF),
+    Color(0xFF7B72F2),
+    Color(0xFFF472B6),
   ),
   white(
     'white',
-    '素雅白',
-    Color(0xFF27272A),
-    Color(0xFF18181B),
-    Color(0xFF52525B),
+    '纯白雪猫',
+    Color(0xFF3B6FD8),
+    Color(0xFF2C59B8),
+    Color(0xFF93C5FD),
   ),
-  black(
-    'black',
-    '石墨黑',
-    Color(0xFFF4F4F5),
-    Color(0xFFE4E4E7),
-    Color(0xFFA1A1AA),
+  pink(
+    'pink',
+    '樱花粉猫',
+    Color(0xFFC8327A),
+    Color(0xFFB52B6E),
+    Color(0xFFFF8EC7),
+  ),
+  cream(
+    'cream',
+    '奶油布丁',
+    Color(0xFFA15C10),
+    Color(0xFF9A520C),
+    Color(0xFFF5B858),
+  ),
+  dark(
+    'dark',
+    '暗夜黑猫',
+    Color(0xFFC084FC),
+    Color(0xFFA855F7),
+    Color(0xFFE9C46A),
+  ),
+  cyber(
+    'cyber',
+    '赛博电玩',
+    Color(0xFF38E8FF),
+    Color(0xFF0EA5E9),
+    Color(0xFF60A5FA),
+  ),
+  orange(
+    'orange',
+    '焦糖橘猫',
+    Color(0xFFF59E4C),
+    Color(0xFFEA7C24),
+    Color(0xFFFBC184),
+  ),
+  matcha(
+    'matcha',
+    '抹茶森系',
+    Color(0xFF86D99A),
+    Color(0xFF4BB86C),
+    Color(0xFFF3D078),
   );
 
   const SuxinAccentTheme(
@@ -73,36 +78,65 @@ enum SuxinAccentTheme {
   final Color c500;
   final Color c600;
 
-  bool get isMonochrome =>
-      this == SuxinAccentTheme.white || this == SuxinAccentTheme.black;
+  NekoCatSpec get spec => nekoSpecById(id);
+  NekoPalette get nativePalette => spec.palette;
+  bool get isLightNative => spec.isLight;
+  bool get lockedByDefault => spec.lockedByDefault;
 
-  SuxinAppearance? get preferredAppearance => switch (this) {
-    SuxinAccentTheme.white => SuxinAppearance.light,
-    SuxinAccentTheme.black => SuxinAppearance.dark,
-    _ => null,
-  };
+  /// 纯白主题采用极简清爽底色（无厚重霓虹光晕）。
+  bool get isMonochrome => this == SuxinAccentTheme.white;
 
-  Color get swatchFill => switch (this) {
-    SuxinAccentTheme.white => const Color(0xFFFFFFFF),
-    SuxinAccentTheme.black => const Color(0xFF18181B),
-    _ => c400,
-  };
+  SuxinAppearance get preferredAppearance =>
+      isLightNative ? SuxinAppearance.light : SuxinAppearance.dark;
 
-  Color get swatchEnd => switch (this) {
-    SuxinAccentTheme.white => const Color(0xFFE4E4E7),
-    SuxinAccentTheme.black => const Color(0xFF27272A),
-    _ => c600,
-  };
+  Color get swatchFill =>
+      this == SuxinAccentTheme.white ? const Color(0xFFFFFFFF) : c400;
+
+  Color get swatchEnd =>
+      this == SuxinAccentTheme.white ? const Color(0xFFDBEAFE) : c600;
 
   Color get swatchCheckColor =>
-      this == SuxinAccentTheme.white ? const Color(0xFF18181B) : Colors.white;
+      this == SuxinAccentTheme.white ? const Color(0xFF2563EB) : Colors.white;
 
+  /// 无损兼容旧版小柒主题 ID（aurora/emerald/blue/amber/violet/rose/black/white）。
   static SuxinAccentTheme fromId(String? raw) {
     final norm = raw?.trim().toLowerCase() ?? '';
-    for (final v in values) {
-      if (v.id == norm) return v;
+    switch (norm) {
+      case 'gemini':
+      case 'aurora':
+      case 'violet':
+      case 'neko-gravity-gemini-dark':
+        return SuxinAccentTheme.gemini;
+      case 'white':
+      case 'neko-gravity-white-light':
+        return SuxinAccentTheme.white;
+      case 'pink':
+      case 'rose':
+      case 'light':
+      case 'neko-gravity-light':
+        return SuxinAccentTheme.pink;
+      case 'cream':
+      case 'neko-gravity-cream-light':
+        return SuxinAccentTheme.cream;
+      case 'dark':
+      case 'black':
+      case 'neko-gravity-dark':
+        return SuxinAccentTheme.dark;
+      case 'cyber':
+      case 'blue':
+      case 'neko-gravity-cyber-dark':
+        return SuxinAccentTheme.cyber;
+      case 'orange':
+      case 'amber':
+      case 'neko-gravity-orange-dark':
+        return SuxinAccentTheme.orange;
+      case 'matcha':
+      case 'emerald':
+      case 'neko-gravity-matcha-dark':
+        return SuxinAccentTheme.matcha;
+      default:
+        return SuxinAccentTheme.gemini;
     }
-    return SuxinAccentTheme.aurora;
   }
 }
 
@@ -132,13 +166,13 @@ enum SuxinAppearance {
   }
 }
 
-/// 全局双轴主题控制器（8 套主题 × 3 外观模式），变更时同步刷新 AppColors 与 MaterialApp。
+/// 全局双轴主题控制器（8 套 NekoGravity 主题 × 3 外观模式），变更时同步刷新 AppColors 与 MaterialApp。
 class SuxinThemeController extends ChangeNotifier {
   SuxinThemeController._();
 
   static final SuxinThemeController instance = SuxinThemeController._();
 
-  SuxinAccentTheme _accent = SuxinAccentTheme.aurora;
+  SuxinAccentTheme _accent = SuxinAccentTheme.gemini;
   SuxinAppearance _appearance = SuxinAppearance.dark;
   Brightness _platformBrightness = Brightness.dark;
 
@@ -162,7 +196,9 @@ class SuxinThemeController extends ChangeNotifier {
 
   void applySaved({String? themeId, String? appearanceId}) {
     final nextAccent = SuxinAccentTheme.fromId(themeId);
-    final nextAppearance = SuxinAppearance.fromId(appearanceId);
+    final nextAppearance = appearanceId == null || appearanceId.trim().isEmpty
+        ? nextAccent.preferredAppearance
+        : SuxinAppearance.fromId(appearanceId);
     final prevDark = isDark;
     final changed = _accent != nextAccent || _appearance != nextAppearance;
     _accent = nextAccent;
@@ -188,9 +224,9 @@ class SuxinThemeController extends ChangeNotifier {
   }
 }
 
-/// 全端共用的动态视觉色板（1:1 对齐 xiaoqi_music.tsx 赛博极光风格与六套双轴主题）。
+/// 全端共用的动态视觉色板（完整承载 8 套 NekoGravity 校准色板 + Codex-Manager 层级语义）。
 abstract final class AppColors {
-  static SuxinAccentTheme _theme = SuxinAccentTheme.aurora;
+  static SuxinAccentTheme _theme = SuxinAccentTheme.gemini;
   static bool _isDark = true;
 
   static void apply(SuxinAccentTheme theme, {required bool isDark}) {
@@ -200,123 +236,146 @@ abstract final class AppColors {
 
   static bool get isDark => _isDark;
   static SuxinAccentTheme get currentTheme => _theme;
-  static bool get isMonochrome => _theme.isMonochrome;
+  static bool get isMonochrome => _theme.isMonochrome && !_isDark;
+  static NekoCatSpec get currentSpec => _theme.spec;
 
-  static Color get accent => isMonochrome
-      ? (_isDark ? const Color(0xFFF4F4F5) : const Color(0xFF18181B))
-      : (_isDark ? _theme.c400 : _theme.c500);
-  static Color get accentStrong => accent;
-  static Color get accentSecondary => isMonochrome
-      ? (_isDark ? const Color(0xFFA1A1AA) : const Color(0xFF52525B))
-      : _theme.c600;
-  static Color get accentDeep => accentSecondary;
-  static Color get accentSoft => isMonochrome
-      ? (_isDark
-            ? Colors.white.withValues(alpha: 0.10)
-            : Colors.black.withValues(alpha: 0.06))
-      : _theme.c400.withValues(alpha: _isDark ? 0.16 : 0.12);
-  static Color get accentBorder => isMonochrome
-      ? (_isDark
-            ? Colors.white.withValues(alpha: 0.24)
-            : Colors.black.withValues(alpha: 0.20))
-      : _theme.c400.withValues(alpha: _isDark ? 0.42 : 0.34);
-  static Color get accentOn => isMonochrome
-      ? (_isDark ? const Color(0xFF0D0D0F) : Colors.white)
-      : (_isDark ? const Color(0xFF061310) : Colors.white);
+  /// 当当前明暗与主题原生明暗一致时，直接使用校准后的原生色板；
+  /// 若用户手动切换至相反明暗（例如在暗夜黑猫下强制浅色），自动派生高对比度对应色板。
+  static NekoPalette get _p {
+    final native = _theme.nativePalette;
+    if (native.isDark == _isDark) return native;
+    if (_isDark) {
+      // 浅色主题在手动深色模式下的高对比深色映射
+      return NekoPalette(
+        isDark: true,
+        background: Color.lerp(const Color(0xFF0E1018), native.accent, 0.06)!,
+        sidebar: Color.lerp(const Color(0xFF0A0C12), native.accent, 0.04)!,
+        sidebarStrong: const Color(0xFF07080D),
+        surface: Color.lerp(const Color(0xFF161925), native.accent, 0.08)!,
+        surfaceRaised: Color.lerp(const Color(0xFF1E2232), native.accent, 0.09)!,
+        surfaceHigh: Color.lerp(const Color(0xFF272D42), native.accent, 0.10)!,
+        surfaceHover: Color.lerp(const Color(0xFF2F3650), native.accent, 0.12)!,
+        surfaceDisabled: const Color(0xFF1A1E2B),
+        accent: Color.lerp(native.accent, Colors.white, 0.28)!,
+        accentOn: const Color(0xFF0B0E17),
+        accentSecondary: native.accentSecondary,
+        spark: native.spark,
+        homeGlow: native.accent.withValues(alpha: 0.22),
+        border: native.accent.withValues(alpha: 0.22),
+        borderStrong: native.accent.withValues(alpha: 0.42),
+        cardBorder: native.accent.withValues(alpha: 0.28),
+        cardBorderStrong: native.accentSecondary.withValues(alpha: 0.45),
+        textPrimary: const Color(0xFFF1F5F9),
+        textSecondary: const Color(0xFFBAC5D8),
+        textMuted: const Color(0xFF8896AE),
+        textDisabled: const Color(0xFF5D6A80),
+        link: const Color(0xFF7CC4FF),
+        success: const Color(0xFF6EE7B7),
+        warning: const Color(0xFFFCD34D),
+        error: const Color(0xFFFB7185),
+      );
+    }
+    // 深色主题在手动浅色模式下的高对比浅色映射
+    final darkenedAccent = Color.lerp(native.accent, const Color(0xFF111827), 0.34)!;
+    return NekoPalette(
+      isDark: false,
+      background: Color.lerp(const Color(0xFFF8F9FD), native.accent, 0.05)!,
+      sidebar: Color.lerp(const Color(0xFFF2F4FA), native.accent, 0.07)!,
+      sidebarStrong: Color.lerp(const Color(0xFFE8ECF5), native.accent, 0.08)!,
+      surface: const Color(0xFFFFFFFF),
+      surfaceRaised: Color.lerp(const Color(0xFFF4F6FB), native.accent, 0.05)!,
+      surfaceHigh: Color.lerp(const Color(0xFFEAEFF8), native.accent, 0.08)!,
+      surfaceHover: Color.lerp(const Color(0xFFE3EAF5), native.accent, 0.10)!,
+      surfaceDisabled: const Color(0xFFEEEFF4),
+      accent: darkenedAccent,
+      accentOn: Colors.white,
+      accentSecondary: Color.lerp(native.accentSecondary, const Color(0xFF1E293B), 0.22)!,
+      spark: Color.lerp(native.spark, const Color(0xFF78350F), 0.32)!,
+      homeGlow: native.accent.withValues(alpha: 0.18),
+      border: darkenedAccent.withValues(alpha: 0.18),
+      borderStrong: darkenedAccent.withValues(alpha: 0.36),
+      cardBorder: darkenedAccent.withValues(alpha: 0.22),
+      cardBorderStrong: darkenedAccent.withValues(alpha: 0.42),
+      textPrimary: const Color(0xFF18202C),
+      textSecondary: const Color(0xFF475569),
+      textMuted: const Color(0xFF64748B),
+      textDisabled: const Color(0xFF94A3B8),
+      link: const Color(0xFF2563EB),
+      success: const Color(0xFF15803D),
+      warning: const Color(0xFFB45309),
+      error: const Color(0xFFDC2626),
+    );
+  }
 
-  static LinearGradient get brandGradient => isMonochrome
-      ? LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: _isDark
-              ? const <Color>[Color(0xFFF4F4F5), Color(0xFFD4D4D8)]
-              : const <Color>[Color(0xFF18181B), Color(0xFF3F3F46)],
-        )
-      : LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[_theme.c400, _theme.c600],
-        );
+  static Color get accent => _p.accent;
+  static Color get accentStrong => _p.accent;
+  static Color get accentSecondary => _p.accentSecondary;
+  static Color get accentDeep => _p.accentSecondary;
+  static Color get spark => _p.spark;
+  static Color get accentSoft =>
+      _p.accent.withValues(alpha: _isDark ? 0.17 : 0.11);
+  static Color get accentBorder =>
+      _p.accent.withValues(alpha: _isDark ? 0.42 : 0.32);
+  static Color get accentOn => _p.accentOn;
+
+  static LinearGradient get brandGradient => LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[_p.accent, _p.accentSecondary],
+  );
 
   static Color get stageBackground =>
-      isMonochrome ? const Color(0xFF0A0A0C) : const Color(0xFF080A10);
+      _isDark ? _p.sidebarStrong : const Color(0xFF0C0E17);
 
-  static Color get background => isMonochrome
-      ? (_isDark ? const Color(0xFF0D0D0F) : const Color(0xFFF7F7F8))
-      : (_isDark ? const Color(0xFF090B10) : const Color(0xFFF4F7FA));
-  static Color get backgroundGlow => isMonochrome
-      ? Colors.transparent
-      : _theme.c400.withValues(alpha: _isDark ? 0.16 : 0.10);
-  static Color get surface => isMonochrome
-      ? (_isDark ? const Color(0xFF16161A) : const Color(0xFFFFFFFF))
-      : (_isDark ? const Color(0xFF121620) : const Color(0xFFFFFFFF));
-  static Color get surfaceRaised => isMonochrome
-      ? (_isDark ? const Color(0xFF1F1F24) : const Color(0xFFF1F1F3))
-      : (_isDark ? const Color(0xFF171D2B) : const Color(0xFFF0F4F9));
-  static Color get surfaceHigh => isMonochrome
-      ? (_isDark ? const Color(0xFF28282E) : const Color(0xFFE7E7EB))
-      : (_isDark ? const Color(0xFF1F2738) : const Color(0xFFE5ECF5));
-  static Color get surfaceHover => isMonochrome
-      ? (_isDark ? const Color(0xFF2E2E36) : const Color(0xFFECECF0))
-      : (_isDark ? const Color(0xFF243045) : const Color(0xFFE8EFF8));
-  static Color get surfaceDisabled => isMonochrome
-      ? (_isDark ? const Color(0xFF1C1C20) : const Color(0xFFEEEEF1))
-      : (_isDark ? const Color(0xFF1B2230) : const Color(0xFFEBEEF4));
+  static Color get background => _p.background;
+  static Color get sidebar => _p.sidebar;
+  static Color get sidebarStrong => _p.sidebarStrong;
+  static Color get backgroundGlow => _p.homeGlow;
+  static Color get surface => _p.surface;
+  static Color get surfaceRaised => _p.surfaceRaised;
+  static Color get surfaceHigh => _p.surfaceHigh;
+  static Color get surfaceHover => _p.surfaceHover;
+  static Color get surfaceDisabled => _p.surfaceDisabled;
 
-  static Color get border => isMonochrome
-      ? (_isDark ? const Color(0xFF27272D) : const Color(0xFFE4E4E8))
-      : (_isDark ? const Color(0xFF232C3F) : const Color(0xFFE1E6EF));
-  static Color get borderStrong => isMonochrome
-      ? (_isDark ? const Color(0xFF3A3A44) : const Color(0xFFC8C8D0))
-      : (_isDark ? const Color(0xFF33415A) : const Color(0xFFC5CFDF));
-  static Color get borderDisabled => isMonochrome
-      ? (_isDark ? const Color(0xFF2C2C33) : const Color(0xFFDCDCE2))
-      : (_isDark ? const Color(0xFF2B3548) : const Color(0xFFD4DBE5));
+  static Color get border => _p.border;
+  static Color get borderStrong => _p.borderStrong;
+  static Color get cardBorder => _p.cardBorder;
+  static Color get cardBorderStrong => _p.cardBorderStrong;
+  static Color get borderDisabled =>
+      _p.border.withValues(alpha: _isDark ? 0.14 : 0.14);
 
-  static Color get textPrimary => isMonochrome
-      ? (_isDark ? const Color(0xFFF4F4F5) : const Color(0xFF18181B))
-      : (_isDark ? const Color(0xFFF1F5F9) : const Color(0xFF18202C));
-  static Color get textSecondary => isMonochrome
-      ? (_isDark ? const Color(0xFFB4B4BC) : const Color(0xFF52525B))
-      : (_isDark ? const Color(0xFFB4BFD1) : const Color(0xFF4B5565));
-  static Color get textMuted => isMonochrome
-      ? (_isDark ? const Color(0xFF7D7D87) : const Color(0xFF71717A))
-      : (_isDark ? const Color(0xFF8391A8) : const Color(0xFF6C778A));
-  static Color get textDisabled => isMonochrome
-      ? (_isDark ? const Color(0xFF52525B) : const Color(0xFFA1A1AA))
-      : (_isDark ? const Color(0xFF5D6A80) : const Color(0xFF9AA4B4));
+  static Color get textPrimary => _p.textPrimary;
+  static Color get textSecondary => _p.textSecondary;
+  static Color get textMuted => _p.textMuted;
+  static Color get textDisabled => _p.textDisabled;
 
-  static Color get info =>
-      _isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
+  static Color get info => _p.link;
   static Color get infoSurface =>
-      info.withValues(alpha: _isDark ? 0.16 : 0.12);
+      info.withValues(alpha: _isDark ? 0.16 : 0.11);
 
-  static Color get warning =>
-      _isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
+  static Color get success => _p.success;
+  static Color get warning => _p.warning;
   static Color get warningSurface =>
       warning.withValues(alpha: _isDark ? 0.16 : 0.12);
   static Color get warningBorder =>
       warning.withValues(alpha: _isDark ? 0.42 : 0.35);
 
-  static Color get error =>
-      _isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
+  static Color get error => _p.error;
   static Color get errorSurface =>
       error.withValues(alpha: _isDark ? 0.16 : 0.12);
   static Color get errorBorder =>
       error.withValues(alpha: _isDark ? 0.42 : 0.35);
 
-  static Color get lyricActive => accentStrong;
-  static Color get lyricTranslation =>
-      _isDark ? const Color(0xFF9CA3AF) : const Color(0xFF5B6576);
-  static Color get lyricRomanization =>
-      _isDark ? const Color(0xFF757D8A) : const Color(0xFF7B8596);
+  static Color get lyricActive => _p.accent;
+  static Color get lyricTranslation => _p.textSecondary;
+  static Color get lyricRomanization => _p.textMuted;
 
   static Color get overlay =>
-      _isDark ? const Color(0xA6000000) : const Color(0x700F172A);
+      _isDark ? const Color(0xB3060710) : const Color(0x661E2430);
   static Color get shadow =>
-      _isDark ? const Color(0x73000000) : const Color(0x220F172A);
+      _isDark ? const Color(0x88000000) : const Color(0x1F1E2430);
   static Color get shadowSoft =>
-      _isDark ? const Color(0x3D000000) : const Color(0x140F172A);
+      _isDark ? const Color(0x47000000) : const Color(0x121E2430);
 }
 
 /// 全端共用的圆角规格。
@@ -326,7 +385,7 @@ abstract final class AppRadii {
   static const input = 14.0;
   static const tile = 16.0;
   static const search = 18.0;
-  static const panel = 22.0;
+  static const panel = 20.0;
   static const dialog = 24.0;
   static const pill = 999.0;
 }
@@ -348,7 +407,7 @@ abstract final class AppDurations {
   static const normal = Duration(milliseconds: 220);
 }
 
-/// 创建完整应用主题（支持 5 种强调色 × 亮暗双模式）。
+/// 创建完整应用主题（8 套 NekoGravity 对比度校准色板 × Codex-Manager 质感）。
 ThemeData buildAppTheme({
   SuxinAccentTheme? accent,
   bool? isDark,
@@ -358,25 +417,21 @@ ThemeData buildAppTheme({
   AppColors.apply(effectiveAccent, isDark: effectiveDark);
 
   final brightness = effectiveDark ? Brightness.dark : Brightness.light;
-  final colorScheme = effectiveAccent.isMonochrome
-      ? ColorScheme(
-          brightness: brightness,
-          primary: AppColors.accent,
-          onPrimary: AppColors.accentOn,
-          secondary: AppColors.accentSecondary,
-          onSecondary: AppColors.accentOn,
-          error: AppColors.error,
-          onError: Colors.white,
-          surface: AppColors.surface,
-          onSurface: AppColors.textPrimary,
-        )
-      : ColorScheme.fromSeed(
-          seedColor: effectiveAccent.c500,
-          brightness: brightness,
-          surface: AppColors.surface,
-          primary: AppColors.accent,
-          onPrimary: AppColors.accentOn,
-        );
+  final colorScheme = ColorScheme(
+    brightness: brightness,
+    primary: AppColors.accent,
+    onPrimary: AppColors.accentOn,
+    secondary: AppColors.accentSecondary,
+    onSecondary: AppColors.accentOn,
+    tertiary: AppColors.spark,
+    onTertiary: AppColors.accentOn,
+    error: AppColors.error,
+    onError: Colors.white,
+    surface: AppColors.surface,
+    onSurface: AppColors.textPrimary,
+    outline: AppColors.borderStrong,
+    outlineVariant: AppColors.border,
+  );
 
   return ThemeData(
     useMaterial3: true,
@@ -387,6 +442,7 @@ ThemeData buildAppTheme({
     fontFamilyFallback: const <String>[
       'PingFang SC',
       'Hiragino Sans GB',
+      'Microsoft YaHei',
       'Noto Sans CJK SC',
     ],
     textTheme: TextTheme(
@@ -404,7 +460,7 @@ ThemeData buildAppTheme({
     splashFactory: InkSparkle.splashFactory,
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.accent,
-      selectionColor: effectiveAccent.c500.withValues(alpha: 0.30),
+      selectionColor: AppColors.accent.withValues(alpha: 0.28),
       selectionHandleColor: AppColors.accent,
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -499,7 +555,7 @@ ThemeData buildAppTheme({
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.dialog),
-        side: BorderSide(color: AppColors.borderStrong),
+        side: BorderSide(color: AppColors.cardBorderStrong),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
@@ -556,43 +612,85 @@ ThemeData buildAppTheme({
   );
 }
 
-/// 与后台 theme.css `--bg-ambient` 一致的背景（纯色主题素雅白/石墨黑关闭彩色光晕）。
+/// 融合 NekoGravity homeGlow 与 Codex-Manager 环境渐层的工作区背景。
 BoxDecoration appAmbientBackdropDecoration() {
-  if (AppColors.isMonochrome) {
-    return BoxDecoration(color: AppColors.background);
+  final preset = NekoWorkshopController.instance.panelPreset;
+  if (AppColors.isMonochrome || preset == CodexPanelPreset.classic) {
+    if (AppColors.isMonochrome) {
+      return BoxDecoration(color: AppColors.background);
+    }
+    return BoxDecoration(
+      color: AppColors.background,
+      gradient: RadialGradient(
+        center: const Alignment(-0.85, -0.95),
+        radius: 1.25,
+        colors: <Color>[
+          AppColors.accent.withValues(alpha: AppColors.isDark ? 0.08 : 0.06),
+          AppColors.background,
+        ],
+        stops: const <double>[0.0, 0.55],
+      ),
+    );
   }
   return BoxDecoration(
     color: AppColors.background,
     gradient: RadialGradient(
-      center: const Alignment(-0.85, -0.95),
-      radius: 1.35,
+      center: const Alignment(-0.82, -0.92),
+      radius: 1.45,
       colors: <Color>[
-        AppColors.currentTheme.c500.withValues(
-          alpha: AppColors.isDark ? 0.16 : 0.10,
+        AppColors.backgroundGlow,
+        AppColors.accentSecondary.withValues(
+          alpha: AppColors.isDark ? 0.08 : 0.06,
         ),
         AppColors.background,
       ],
-      stops: const <double>[0.0, 0.58],
+      stops: const <double>[0.0, 0.34, 0.72],
     ),
   );
 }
 
-/// 应用内统一的玻璃卡片/面板背景。
+/// Codex-Manager 风格玻璃/立体控制台面板装饰（支持侧栏独立层次与双质感模式）。
 BoxDecoration appPanelDecoration({
   Color? color,
   bool elevated = false,
+  bool isSidebar = false,
   double radius = AppRadii.panel,
 }) {
+  final preset = NekoWorkshopController.instance.panelPreset;
+  final baseColor = color ?? (isSidebar ? AppColors.sidebar : AppColors.surface);
+  final useModernGradient =
+      preset == CodexPanelPreset.modern && color == null && !AppColors.isMonochrome;
   return BoxDecoration(
-    color: color ?? AppColors.surface,
+    color: useModernGradient ? null : baseColor,
+    gradient: useModernGradient
+        ? LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isSidebar
+                ? <Color>[
+                    AppColors.sidebar,
+                    Color.lerp(AppColors.sidebar, AppColors.sidebarStrong, 0.55)!,
+                  ]
+                : <Color>[
+                    Color.lerp(
+                      AppColors.surface,
+                      AppColors.accent,
+                      AppColors.isDark ? 0.035 : 0.025,
+                    )!,
+                    AppColors.surface,
+                  ],
+          )
+        : null,
     borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: AppColors.border),
-    boxShadow: elevated
+    border: Border.all(
+      color: elevated ? AppColors.cardBorderStrong : AppColors.cardBorder,
+    ),
+    boxShadow: elevated || preset == CodexPanelPreset.modern
         ? <BoxShadow>[
             BoxShadow(
               color: AppColors.shadowSoft,
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+              blurRadius: elevated ? 26 : 16,
+              offset: Offset(0, elevated ? 10 : 6),
             ),
           ]
         : null,
@@ -601,21 +699,19 @@ BoxDecoration appPanelDecoration({
 
 /// 应用内统一的高层级弹窗背景。
 BoxDecoration appDialogDecoration({bool elevated = true}) {
-  final colors = AppColors.isMonochrome
-      ? (AppColors.isDark
-            ? const <Color>[Color(0xFF1B1B20), Color(0xFF141418)]
-            : const <Color>[Color(0xFFFFFFFF), Color(0xFFF6F6F8)])
-      : (AppColors.isDark
-            ? const <Color>[Color(0xFF1A2232), Color(0xFF121722)]
-            : const <Color>[Color(0xFFFFFFFF), Color(0xFFF4F7FB)]);
+  final topColor = Color.lerp(
+    AppColors.surfaceRaised,
+    AppColors.accent,
+    AppColors.isDark ? 0.05 : 0.03,
+  )!;
   return BoxDecoration(
     gradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: colors,
+      colors: <Color>[topColor, AppColors.surface],
     ),
     borderRadius: BorderRadius.circular(AppRadii.dialog),
-    border: Border.all(color: AppColors.borderStrong),
+    border: Border.all(color: AppColors.cardBorderStrong),
     boxShadow: elevated
         ? <BoxShadow>[
             BoxShadow(

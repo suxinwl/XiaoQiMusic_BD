@@ -54,5 +54,5 @@ cd ..
 在 macOS 节点构建 macOS Universal `.app` 与 iOS / iPadOS 无签名 `.ipa`：
 
 ```bash
-bash scripts/build-apple-apps.sh 1.0.0
+bash scripts/build-apple-apps.sh 1.1.0
 ```

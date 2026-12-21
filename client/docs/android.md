@@ -47,7 +47,7 @@ cd ..
 使用指定设备序列号覆盖安装（严禁卸载或清空用户数据）：
 
 ```powershell
-adb -s <DEVICE_SERIAL> install -r XiaoQiMusic_Local_V1.0.0.apk
+adb -s <DEVICE_SERIAL> install -r XiaoQiMusic_Local_V1.1.0.apk
 adb -s <DEVICE_SERIAL> shell monkey -p com.xiaoqi.music -c android.intent.category.LAUNCHER 1
 ```
 

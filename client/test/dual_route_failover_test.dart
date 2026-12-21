@@ -33,7 +33,7 @@ void main() {
   );
 
   group('OriginPool & MusicApi 双路主备与对冲加速引擎', () {
-    test('pubspec.yaml 版本号与 MusicApi 版本常量同步为 1.0.0+1', () {
+    test('pubspec.yaml 版本号与 MusicApi 版本常量同步为 1.1.0+2', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       final match = RegExp(
         r'^version:\s*([^\s]+)',
@@ -44,8 +44,8 @@ void main() {
         match!.group(1),
         '${MusicApi.appVersionName}+${MusicApi.appVersionCode}',
       );
-      expect(MusicApi.appVersionName, '1.0.0');
-      expect(MusicApi.appVersionCode, 1);
+      expect(MusicApi.appVersionName, '1.1.0');
+      expect(MusicApi.appVersionCode, 2);
     });
 
     test('默认单主节点指向本地回环 127.0.0.1:5321/music，配置多节点集群时支持环状映射媒体代理 URL', () {
@@ -946,7 +946,7 @@ void main() {
         MaterialApp(
           theme: buildAppTheme(),
           home: DesktopSettingsPage(
-            currentVersion: '1.0.0+1',
+            currentVersion: '1.1.0+2',
             service: AppUpdateService(api: desktopApi),
             store: store,
             onOpenLocalAdmin: ({int initialTabIndex = 0}) {

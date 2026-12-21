@@ -107,7 +107,7 @@ class _LocalAdminConsolePageState extends State<LocalAdminConsolePage> {
                 Container(
                   width: 224,
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.sidebar,
                     border: Border(right: BorderSide(color: AppColors.border)),
                   ),
                   child: ListView(

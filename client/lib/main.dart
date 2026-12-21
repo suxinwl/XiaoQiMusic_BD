@@ -65,9 +65,10 @@ class _MusicAppState extends State<MusicApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final controller = SuxinThemeController.instance;
+    final workshop = NekoWorkshopController.instance;
     final coreService = LocalCoreService.instance;
     return ListenableBuilder(
-      listenable: Listenable.merge(<Listenable>[controller, coreService]),
+      listenable: Listenable.merge(<Listenable>[controller, workshop, coreService]),
       builder: (context, _) {
         final lightTheme = buildAppTheme(
           accent: controller.accent,

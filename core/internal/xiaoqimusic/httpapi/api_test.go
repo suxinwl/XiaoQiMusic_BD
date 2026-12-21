@@ -325,7 +325,7 @@ func TestClientAPISecurityAndAdminFlows(t *testing.T) {
 	}
 	recCfg := httptest.NewRecorder()
 	srv.ServeHTTP(recCfg, httptest.NewRequest(http.MethodGet, "/music/api/v1/config", nil))
-	if recCfg.Code != http.StatusOK || !bytes.Contains(recCfg.Body.Bytes(), []byte(`"defaultTheme":"aurora"`)) {
+	if recCfg.Code != http.StatusOK || !bytes.Contains(recCfg.Body.Bytes(), []byte(`"defaultTheme":"gemini"`)) {
 		t.Fatalf("GET /api/v1/config missing aurora default theme: %d %s", recCfg.Code, recCfg.Body.String())
 	}
 

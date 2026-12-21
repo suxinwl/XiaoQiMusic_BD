@@ -31,8 +31,8 @@ void main() {
       api,
       AppUpdateInfo(
         available: false,
-        version: '1.0.0',
-        buildNumber: 1,
+        version: '1.1.0',
+        buildNumber: 2,
         notes: '',
         urls: const <String>[],
       ),
@@ -43,7 +43,7 @@ void main() {
       MaterialApp(
         theme: buildAppTheme(),
         home: DesktopSettingsPage(
-          currentVersion: '1.0.0+1',
+          currentVersion: '1.1.0+2',
           service: service,
           onOpenLocalAdmin: ({int initialTabIndex = 0}) {
             openedTab = initialTabIndex;
@@ -52,7 +52,7 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('当前版本：1.0.0+1'), findsOneWidget);
+    expect(find.textContaining('当前版本：1.1.0+2'), findsOneWidget);
     await tester.tap(
       find.byKey(const ValueKey<String>('desktop-open-local-admin')),
     );

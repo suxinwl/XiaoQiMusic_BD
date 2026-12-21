@@ -6,6 +6,7 @@ import '../models/playlist.dart';
 import '../models/song.dart';
 import '../theme/app_theme.dart';
 import 'music_source_badge.dart';
+import 'neko/neko_dynamic_wallpaper.dart';
 import 'suxin_network_image.dart';
 
 /// 情绪频段电台项（点击触发后端真实搜索并直接播放）。
@@ -625,133 +626,154 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
   }
 
   Widget _buildHeroBanner() {
-    final isMono = AppColors.isMonochrome;
-    final isLightMono = isMono && !AppColors.isDark;
-    final heroTitleColor = isLightMono ? AppColors.textPrimary : Colors.white;
-    final heroSubColor = isLightMono
-        ? AppColors.textSecondary
-        : Colors.white.withValues(alpha: 0.72);
-    final pillBg = isLightMono
-        ? AppColors.surfaceRaised
-        : Colors.white.withValues(alpha: 0.10);
-    final pillTextColor = isMono ? AppColors.textSecondary : AppColors.accent;
-    final vinylBtnBg = isLightMono
-        ? AppColors.surfaceRaised
-        : Colors.white.withValues(alpha: 0.10);
-    final vinylBtnBorder = isLightMono
-        ? AppColors.border
-        : Colors.white.withValues(alpha: 0.16);
-    final vinylBtnFg = isLightMono ? AppColors.textPrimary : Colors.white;
-    return Container(
-      key: const ValueKey<String>('discover-hero-banner'),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isMono
-              ? (isLightMono
-                    ? const <Color>[Color(0xFFFFFFFF), Color(0xFFF3F3F5)]
-                    : const <Color>[Color(0xFF1C1C20), Color(0xFF121215)])
-              : <Color>[
-                  const Color(0xFF0E1B24),
-                  Color.lerp(
-                    const Color(0xFF101828),
-                    AppColors.accentSecondary,
-                    0.25,
-                  )!,
-                  const Color(0xFF090D16),
-                ],
-        ),
-        border: Border.all(
-          color: isMono
-              ? AppColors.border
-              : AppColors.accent.withValues(alpha: 0.28),
-        ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: isMono
-                ? AppColors.shadowSoft
-                : AppColors.accent.withValues(alpha: 0.15),
-            blurRadius: isMono ? 16 : 24,
-            offset: const Offset(0, 8),
+    final workshop = NekoWorkshopController.instance;
+    final themeCtrl = SuxinThemeController.instance;
+    final mix = workshop.mixFor(themeCtrl.accent.id);
+    final homeSpec = nekoSpecById(mix.homeCat);
+    final isLight = !AppColors.isDark;
+    final heroTitleColor = AppColors.textPrimary;
+    final heroSubColor = AppColors.textSecondary;
+    final pillBg = AppColors.accentSoft;
+    final pillTextColor = AppColors.accentStrong;
+    final vinylBtnBg = AppColors.surfaceRaised.withValues(alpha: 0.86);
+    final vinylBtnBorder = AppColors.cardBorderStrong;
+    final vinylBtnFg = AppColors.textPrimary;
+
+    return AnimatedBuilder(
+      animation: workshop,
+      builder: (context, _) {
+        final liveMix = workshop.mixFor(themeCtrl.accent.id);
+        final liveSpec = nekoSpecById(liveMix.homeCat);
+        return Container(
+          key: const ValueKey<String>('discover-hero-banner'),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isLight
+                  ? <Color>[
+                      AppColors.surface,
+                      Color.lerp(AppColors.surface, AppColors.sidebar, 0.72)!,
+                    ]
+                  : <Color>[
+                      AppColors.surface,
+                      Color.lerp(
+                        AppColors.background,
+                        AppColors.accentSecondary,
+                        0.16,
+                      )!,
+                      AppColors.sidebar,
+                    ],
+            ),
+            border: Border.all(color: AppColors.cardBorderStrong),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: isLight
+                    ? AppColors.shadowSoft
+                    : AppColors.accent.withValues(alpha: 0.16),
+                blurRadius: isLight ? 18 : 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Stack(
-        children: <Widget>[
-          if (!isMono) ...<Widget>[
-            Positioned(
-              right: -35,
-              top: -35,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.accent.withValues(alpha: 0.18),
+          child: Stack(
+            children: <Widget>[
+              if (workshop.wallpaperEnabled || workshop.particlesEnabled)
+                Positioned.fill(
+                  child: NekoDynamicWallpaper(
+                    spec: liveSpec,
+                    showArtwork: workshop.wallpaperEnabled,
+                    showParticles: workshop.particlesEnabled,
+                    artworkOpacity: isLight ? 0.56 : 0.46,
+                    alignment: Alignment.centerRight,
+                  ),
                 ),
-              ),
-            ),
-            Positioned(
-              left: -25,
-              bottom: -40,
-              child: Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.accentSecondary.withValues(alpha: 0.22),
-                ),
-              ),
-            ),
-          ],
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: pillBg,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '✨ 每日无损灵感推荐 · 多源高清直推',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: pillTextColor,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
+              // Contrast-calibrated readability scrim preserving artwork on right side
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: <Color>[
+                          AppColors.surface.withValues(
+                            alpha: isLight ? 0.84 : 0.86,
                           ),
-                        ),
+                          AppColors.surface.withValues(
+                            alpha: isLight ? 0.42 : 0.52,
+                          ),
+                          AppColors.surface.withValues(
+                            alpha: isLight ? 0.04 : 0.12,
+                          ),
+                        ],
+                        stops: const <double>[0.0, 0.56, 1.0],
                       ),
-                      const SizedBox(height: 9),
-                      Text(
-                        '极光漫游：打破次元壁的热血与深邃',
-                        style: TextStyle(
-                          color: heroTitleColor,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          height: 1.28,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        '网易云 · QQ · 酷狗 · 酷我 · 咪咕 · 汽水 官方榜单与无损直推',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: heroSubColor, fontSize: 11),
-                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: pillBg,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: AppColors.accentBorder),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  Icons.auto_awesome_outlined,
+                                  size: 12,
+                                  color: pillTextColor,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    '${homeSpec.catName} · 每日无损灵感推荐',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: pillTextColor,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 9),
+                          Text(
+                            '星光漫游：打破次元壁的热血与深邃',
+                            style: TextStyle(
+                              color: heroTitleColor,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              height: 1.28,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            '网易云 · QQ · 酷狗 · 酷我 · 咪咕 · 汽水 官方榜单与无损直推',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: heroSubColor, fontSize: 11),
+                          ),
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
@@ -849,12 +871,12 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
                           ],
                         ),
                         border: Border.all(
-                          color: isMono
+                          color: AppColors.isMonochrome
                               ? AppColors.borderStrong
                               : AppColors.accent.withValues(alpha: 0.45),
                           width: 1.5,
                         ),
-                        boxShadow: isMono
+                        boxShadow: AppColors.isMonochrome
                             ? null
                             : <BoxShadow>[
                                 BoxShadow(
@@ -887,6 +909,8 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
           ),
         ],
       ),
+        );
+      },
     );
   }
 

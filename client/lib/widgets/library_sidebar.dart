@@ -23,6 +23,7 @@ class LibrarySidebar extends StatefulWidget {
     required this.onRenamePlaylist,
     required this.onDeletePlaylist,
     this.onOpenLocalAdmin,
+    this.onOpenNekoWorkshop,
     this.refreshingRemotePlaylists = false,
     this.error,
   });
@@ -69,6 +70,9 @@ class LibrarySidebar extends StatefulWidget {
   /// 打开本地后台配置中心（桌面侧栏快捷入口）。
   final VoidCallback? onOpenLocalAdmin;
 
+  /// 打开内置 NekoGravity 猫娘工坊（8 套主题与 4×2 离线盲盒混搭）。
+  final VoidCallback? onOpenNekoWorkshop;
+
   /// 远程歌单是否正在刷新。
   final bool refreshingRemotePlaylists;
 
@@ -104,7 +108,7 @@ class _LibrarySidebarState extends State<LibrarySidebar> {
     return SizedBox(
       width: 220,
       child: DecoratedBox(
-        decoration: appPanelDecoration(color: AppColors.surface),
+        decoration: appPanelDecoration(isSidebar: true),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -199,19 +203,62 @@ class _LibrarySidebarState extends State<LibrarySidebar> {
                 ),
               ),
             if (!_localExpanded && !_remoteExpanded) const Spacer(),
-            if (widget.onOpenLocalAdmin != null) ...<Widget>[
+            if (widget.onOpenNekoWorkshop != null ||
+                widget.onOpenLocalAdmin != null) ...<Widget>[
               Divider(height: 1, color: AppColors.border),
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-                child: FilledButton.tonalIcon(
-                  key: const ValueKey<String>('sidebar-open-local-admin'),
-                  onPressed: widget.onOpenLocalAdmin,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.accentSoft,
-                    foregroundColor: AppColors.accentStrong,
-                  ),
-                  icon: const Icon(Icons.admin_panel_settings_rounded, size: 18),
-                  label: const Text('本地后台配置'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (widget.onOpenNekoWorkshop != null) ...<Widget>[
+                      OutlinedButton.icon(
+                        key: const ValueKey<String>(
+                          'sidebar-open-neko-workshop',
+                        ),
+                        onPressed: widget.onOpenNekoWorkshop,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 38),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          foregroundColor: AppColors.textPrimary,
+                          backgroundColor: AppColors.surfaceRaised.withValues(
+                            alpha: 0.72,
+                          ),
+                          side: BorderSide(color: AppColors.cardBorder),
+                          textStyle: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        icon: Icon(
+                          Icons.auto_awesome_outlined,
+                          size: 16,
+                          color: AppColors.accentStrong,
+                        ),
+                        label: const Text('猫娘工坊 · 主题'),
+                      ),
+                      if (widget.onOpenLocalAdmin != null)
+                        const SizedBox(height: 8),
+                    ],
+                    if (widget.onOpenLocalAdmin != null)
+                      FilledButton.tonalIcon(
+                        key: const ValueKey<String>('sidebar-open-local-admin'),
+                        onPressed: widget.onOpenLocalAdmin,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 38),
+                          backgroundColor: AppColors.accentSoft,
+                          foregroundColor: AppColors.accentStrong,
+                        ),
+                        icon: const Icon(
+                          Icons.admin_panel_settings_outlined,
+                          size: 17,
+                        ),
+                        label: const Text('本地后台配置'),
+                      ),
+                  ],
                 ),
               ),
             ] else

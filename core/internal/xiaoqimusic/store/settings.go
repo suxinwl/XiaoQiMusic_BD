@@ -26,7 +26,7 @@ type ProxyConfig struct {
 type PluginSettings struct {
 	// Branding & UI
 	SiteTitle         string `json:"siteTitle"`
-	DefaultTheme      string `json:"defaultTheme"`      // aurora | white | black | emerald | blue | amber | violet | rose
+	DefaultTheme      string `json:"defaultTheme"`      // gemini | white | pink | cream | dark | cyber | orange | matcha
 	DefaultAppearance string `json:"defaultAppearance"` // system | light | dark
 	EnableStandalone  bool   `json:"enableStandalone"`  // Allow standalone admin & direct player entry
 	EnableWebPlayer   bool   `json:"enableWebPlayer"`   // Serve built-in Web Player PWA at /music/
@@ -76,7 +76,7 @@ type PluginSettings struct {
 func DefaultSettings() PluginSettings {
 	return PluginSettings{
 		SiteTitle:             "小柒音乐",
-		DefaultTheme:          "aurora",
+		DefaultTheme:          "gemini",
 		DefaultAppearance:     "dark",
 		EnableStandalone:      true,
 		EnableWebPlayer:       true,
@@ -143,8 +143,21 @@ func (s *PluginSettings) Sanitize() {
 	if strings.TrimSpace(s.SiteTitle) == "" {
 		s.SiteTitle = def.SiteTitle
 	}
-	switch s.DefaultTheme {
-	case "aurora", "white", "black", "emerald", "blue", "amber", "violet", "rose":
+	switch strings.ToLower(strings.TrimSpace(s.DefaultTheme)) {
+	case "gemini", "white", "pink", "cream", "dark", "cyber", "orange", "matcha":
+		s.DefaultTheme = strings.ToLower(strings.TrimSpace(s.DefaultTheme))
+	case "aurora", "violet":
+		s.DefaultTheme = "gemini"
+	case "rose", "light":
+		s.DefaultTheme = "pink"
+	case "black":
+		s.DefaultTheme = "dark"
+	case "blue":
+		s.DefaultTheme = "cyber"
+	case "amber":
+		s.DefaultTheme = "orange"
+	case "emerald":
+		s.DefaultTheme = "matcha"
 	default:
 		s.DefaultTheme = def.DefaultTheme
 	}

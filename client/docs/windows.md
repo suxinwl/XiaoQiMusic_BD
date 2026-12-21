@@ -36,7 +36,7 @@ cd ..
 
 ## 运行说明
 
-- 解压 `XiaoQiMusic_Local_V1.0.0_win_x64.zip` 后直接运行 `xiaoqi_music_local.exe`。
+- 解压 `XiaoQiMusic_Local_V1.1.0_win_x64.zip` 后直接运行 `xiaoqi_music_local.exe`。
 - **请保留同目录全部文件**：`xiaoqi_core.dll`、`sqlite3.dll`、Flutter 运行时 DLL 与 `data/` 目录必须与 `xiaoqi_music_local.exe` 位于同一目录，不可单独复制 `.exe` 运行。
 - 首次启动会自动导入 12 个六平台健康零 JS 源；如需同步最新零 JS 源表，可在应用内「本地后台控制台 → 外部/HTTP源」一键从 GitHub Raw 或 jsDelivr 拉取更新。
 - 构建时如提示目标文件被占用，请先完全退出正在运行的 `xiaoqi_music_local.exe` 后重试。

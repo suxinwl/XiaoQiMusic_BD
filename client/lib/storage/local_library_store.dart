@@ -185,8 +185,9 @@ class LocalLibraryStore {
         ('preferred_quality_kg', 'flac'),
         ('preferred_quality_mg', 'flac'),
         ('preferred_quality_qs', 'flac'),
-        ('suxin_theme', 'aurora'),
+        ('suxin_theme', 'gemini'),
         ('suxin_appearance', 'dark'),
+        ('neko_workshop_json', ''),
         ('custom_server_url', ''),
         ('origin_routing_mode', 'failover'),
         ('player_passcode', ''),
@@ -430,7 +431,7 @@ class LocalLibraryStore {
       preferredQualities: qualitiesBySource,
       customServerUrl: settings['custom_server_url'] ?? '',
       routingMode: OriginRoutingMode.fromId(settings['origin_routing_mode']),
-      themeId: settings['suxin_theme'] ?? 'aurora',
+      themeId: settings['suxin_theme'] ?? 'gemini',
       appearanceId: settings['suxin_appearance'] ?? 'dark',
     );
   }
@@ -814,6 +815,10 @@ class LocalLibraryStore {
 
   void setSelectedSource(MusicSource source) =>
       _setSetting('selected_source', source.storageValue);
+
+  String get nekoWorkshopJson => readSetting('neko_workshop_json').trim();
+  void setNekoWorkshopJson(String raw) =>
+      _setSetting('neko_workshop_json', raw.trim());
 
   void setThemePreference({String? themeId, String? appearanceId}) {
     if (themeId != null && themeId.trim().isNotEmpty) {

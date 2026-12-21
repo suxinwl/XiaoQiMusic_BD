@@ -374,7 +374,7 @@ func writeSubsonicOK(w http.ResponseWriter, r *http.Request, extra map[string]an
 		"status":        "ok",
 		"version":       "1.16.1",
 		"type":          "xiaoqi-music",
-		"serverVersion": "1.0.0",
+		"serverVersion": "1.1.0",
 		"openSubsonic":  true,
 	}
 	for k, v := range extra {
@@ -388,7 +388,7 @@ func writeSubsonicError(w http.ResponseWriter, r *http.Request, code int, msg st
 		"status":        "failed",
 		"version":       "1.16.1",
 		"type":          "xiaoqi-music",
-		"serverVersion": "1.0.0",
+		"serverVersion": "1.1.0",
 		"error":         map[string]any{"code": code, "message": msg},
 	})
 }

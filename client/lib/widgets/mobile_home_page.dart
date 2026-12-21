@@ -994,6 +994,7 @@ class MobileAccountPage extends StatelessWidget {
     required this.onCheckUpdate,
     required this.currentVersion,
     this.onOpenLocalAdmin,
+    this.onOpenNekoWorkshop,
     this.localCoreRunning = false,
     this.localCorePort = 0,
   });
@@ -1051,6 +1052,7 @@ class MobileAccountPage extends StatelessWidget {
   final VoidCallback onCheckUpdate;
   final String currentVersion;
   final void Function({int initialTabIndex})? onOpenLocalAdmin;
+  final VoidCallback? onOpenNekoWorkshop;
   final bool localCoreRunning;
   final int localCorePort;
 
@@ -1779,14 +1781,41 @@ class MobileAccountPage extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
-                        Text(
-                          themeCtrl.accent.label,
-                          style: TextStyle(
-                            color: AppColors.accentStrong,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                        if (onOpenNekoWorkshop != null)
+                          TextButton.icon(
+                            key: const ValueKey<String>(
+                              'mobile-open-neko-workshop',
+                            ),
+                            onPressed: onOpenNekoWorkshop,
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, 30),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(
+                              Icons.auto_awesome_outlined,
+                              size: 14,
+                            ),
+                            label: const Text(
+                              '猫娘工坊',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          )
+                        else
+                          Text(
+                            themeCtrl.accent.label,
+                            style: TextStyle(
+                              color: AppColors.accentStrong,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 14),

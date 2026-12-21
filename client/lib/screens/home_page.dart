@@ -42,6 +42,8 @@ import '../widgets/mobile_now_playing_page.dart';
 import '../widgets/music_source_switcher.dart';
 import '../widgets/music_source_badge.dart';
 import '../widgets/mv_player_dialog.dart';
+import '../widgets/neko/neko_peeker_companion.dart';
+import '../widgets/neko/neko_workshop_dialog.dart';
 import '../widgets/now_playing_page.dart';
 import '../widgets/player_bar.dart';
 import '../widgets/playlist_name_dialog.dart';
@@ -247,6 +249,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       },
     );
     SuxinThemeController.instance.addListener(_handleThemeChanged);
+    NekoWorkshopController.instance.addListener(_handleThemeChanged);
     final mediaPlayer = _player;
     if (mediaPlayer is SystemMediaPlaybackEngine) {
       (mediaPlayer as SystemMediaPlaybackEngine).bindSystemControls(
@@ -370,6 +373,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       );
     }
     SuxinThemeController.instance.removeListener(_handleThemeChanged);
+    NekoWorkshopController.instance.removeListener(_handleThemeChanged);
     WidgetsBinding.instance.removeObserver(this);
     _searchSequence++;
     _selectionSequence++;
@@ -925,7 +929,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       final snapshot = store.snapshot();
       final cachedSongs = store.loadCachedSongs();
       _songCache.addAll(cachedSongs);
-      // Restore saved dual-axis theme & appearance immediately.
+      // Restore saved dual-axis theme, appearance & NekoGravity workshop config immediately.
+      NekoWorkshopController.instance.bindPersistence(store.setNekoWorkshopJson);
+      NekoWorkshopController.instance.loadFromJsonString(store.nekoWorkshopJson);
       SuxinThemeController.instance.applySaved(
         themeId: snapshot.themeId,
         appearanceId: snapshot.appearanceId,
@@ -1099,6 +1105,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _openNekoWorkshop() async {
+    await showNekoWorkshopModal(
+      context,
+      onThemeSelected: _handleThemeSelected,
+    );
+  }
+
   Future<void> _openSettingsPage() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -1106,6 +1119,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           currentVersion: _currentVersionLabel,
           service: _appUpdates,
           store: _store,
+          onOpenNekoWorkshop: () => unawaited(_openNekoWorkshop()),
           onOpenLocalAdmin: ({int initialTabIndex = 0}) =>
               unawaited(_openLocalAdminConsole(initialTabIndex: initialTabIndex)),
           onServerChanged: () {
@@ -3299,16 +3313,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
-  /// 切换主题配色并持久化到 SQLite，素雅白/石墨黑自动匹配浅色/深色外观。
+  /// 切换主题配色并持久化到 SQLite，同时自动对齐该主题的校准深浅外观。
   void _handleThemeSelected(SuxinAccentTheme preset) {
     SuxinThemeController.instance.setAccent(preset);
     final preferred = preset.preferredAppearance;
-    if (preferred != null) {
-      SuxinThemeController.instance.setAppearance(preferred);
-    }
+    SuxinThemeController.instance.setAppearance(preferred);
     _store?.setThemePreference(
       themeId: preset.id,
-      appearanceId: preferred?.id,
+      appearanceId: preferred.id,
     );
     _syncDesktopLyrics(force: true);
   }
@@ -3785,6 +3797,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       refreshingRemotePlaylists: _refreshingRemotePlaylists,
       onRenamePlaylist: (playlist) => unawaited(_renamePlaylist(playlist)),
       onDeletePlaylist: (playlist) => unawaited(_deletePlaylist(playlist)),
+      onOpenNekoWorkshop: () {
+        if (_scaffoldKey.currentState?.isDrawerOpen == true) {
+          Navigator.of(context).pop();
+        }
+        unawaited(_openNekoWorkshop());
+      },
       onOpenLocalAdmin: () {
         if (_scaffoldKey.currentState?.isDrawerOpen == true) {
           Navigator.of(context).pop();
@@ -4004,7 +4022,24 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                             ),
                           ),
                         ),
-                      Expanded(child: _buildMobilePage()),
+                      Expanded(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: <Widget>[
+                            _buildMobilePage(),
+                            if (NekoWorkshopController.instance.peekerEnabled &&
+                                !keyboardVisible)
+                              NekoPeekerCompanion(
+                                themeId: SuxinThemeController.instance.accent.id,
+                                mix: NekoWorkshopController.instance.mixFor(
+                                  SuxinThemeController.instance.accent.id,
+                                ),
+                                width: 72,
+                                bottomOffset: 8,
+                              ),
+                          ],
+                        ),
+                      ),
                       if (_selectedSong != null)
                         Offstage(
                           offstage: keyboardVisible,
@@ -4379,6 +4414,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             unawaited(openAndroidNotificationSettings()),
         onCheckUpdate: () => unawaited(_checkForUpdates(manual: true)),
         currentVersion: _currentVersionLabel,
+        onOpenNekoWorkshop: () => unawaited(_openNekoWorkshop()),
         onOpenLocalAdmin: ({int initialTabIndex = 0}) =>
             unawaited(_openLocalAdminConsole(initialTabIndex: initialTabIndex)),
         localCoreRunning: LocalCoreService.instance.isRunning,
@@ -4603,6 +4639,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           fit: StackFit.expand,
                           children: <Widget>[
                             content,
+                            if (NekoWorkshopController.instance.peekerEnabled &&
+                                !_showNowPlaying)
+                              NekoPeekerCompanion(
+                                themeId: SuxinThemeController.instance.accent.id,
+                                mix: NekoWorkshopController.instance.mixFor(
+                                  SuxinThemeController.instance.accent.id,
+                                ),
+                                width: 94,
+                                bottomOffset: 12,
+                              ),
                             IgnorePointer(
                               ignoring: !_showNowPlaying,
                               child: AnimatedSwitcher(

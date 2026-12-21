@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name             = 'xiaoqi_core_ios'
-  s.version          = '1.0.0'
+  s.version          = '1.1.0'
   s.summary          = 'Embedded Go local music core static library for iOS'
-  s.homepage         = 'https://github.com/suxinwl/XiaoQi_music'
+  s.homepage         = 'https://github.com/suxinwl/XiaoQiMusic_BD'
   s.license          = { :type => 'MIT' }
   s.author           = { 'XiaoQi Music' => 'dev@xiaoqi.music' }
   s.source           = { :path => '.' }

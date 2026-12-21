@@ -50,4 +50,4 @@ Flutter 端与 Android Kotlin（`com.xiaoqi.music.MainActivity`）/ iOS Swift（
 
 - Windows 详细说明与构建命令见 [windows.md](windows.md)。
 - Android 详细说明、签名门禁与真机覆盖安装见 [android.md](android.md)。
-- macOS Universal `.app` 与 iOS / iPadOS 无签名 `.ipa`（SwiftPM 原生集成，含 `XiaoqiCoreKeepAlive.m` 与 `-Wl,-u,_XiaoqiCore*` 强制链接符号）统一通过仓库根目录 `bash scripts/build-apple-apps.sh 1.0.0` 构建。
+- macOS Universal `.app` 与 iOS / iPadOS 无签名 `.ipa`（SwiftPM 原生集成，含 `XiaoqiCoreKeepAlive.m` 与 `-Wl,-u,_XiaoqiCore*` 强制链接符号）统一通过仓库根目录 `bash scripts/build-apple-apps.sh 1.1.0` 构建。

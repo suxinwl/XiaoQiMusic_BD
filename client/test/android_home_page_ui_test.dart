@@ -205,11 +205,11 @@ void main() {
     );
     expect(find.byKey(const ValueKey('mobile-keepalive-card')), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('theme-preset-aurora')),
+      find.byKey(const ValueKey('theme-preset-gemini')),
       220,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.byKey(const ValueKey('theme-preset-aurora')), findsOneWidget);
+    expect(find.byKey(const ValueKey('theme-preset-gemini')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('mobile-check-update')),
       220,

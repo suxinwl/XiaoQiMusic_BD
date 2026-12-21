@@ -1,7 +1,7 @@
 name: xiaoqi_music
 description: "小柒音乐·本地版（iOS / Android / macOS / Windows）——内置零服务器 Go 音乐引擎、六平台号池与全原生后台配置中心。"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.13.4
@@ -42,3 +42,20 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/xiaoqi-music-icon.png
+    - assets/neko/avatars/
+    - assets/neko/wallpapers/gemini/
+    - assets/neko/wallpapers/white/
+    - assets/neko/wallpapers/pink/
+    - assets/neko/wallpapers/cream/
+    - assets/neko/wallpapers/dark/
+    - assets/neko/wallpapers/cyber/
+    - assets/neko/wallpapers/orange/
+    - assets/neko/wallpapers/matcha/
+    - assets/neko/cats/gemini/
+    - assets/neko/cats/white/
+    - assets/neko/cats/pink/
+    - assets/neko/cats/cream/
+    - assets/neko/cats/dark/
+    - assets/neko/cats/cyber/
+    - assets/neko/cats/orange/
+    - assets/neko/cats/matcha/
