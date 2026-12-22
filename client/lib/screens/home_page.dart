@@ -3313,14 +3313,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
-  /// 切换主题配色并持久化到 SQLite，同时自动对齐该主题的校准深浅外观。
+  /// 切换主题配色并持久化到 SQLite；若主题带有原生推荐明暗则同步对齐，否则保留当前深浅模式。
   void _handleThemeSelected(SuxinAccentTheme preset) {
     SuxinThemeController.instance.setAccent(preset);
     final preferred = preset.preferredAppearance;
-    SuxinThemeController.instance.setAppearance(preferred);
+    if (preferred != null) {
+      SuxinThemeController.instance.setAppearance(preferred);
+    }
     _store?.setThemePreference(
       themeId: preset.id,
-      appearanceId: preferred.id,
+      appearanceId: preferred?.id,
     );
     _syncDesktopLyrics(force: true);
   }
@@ -4028,11 +4030,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           children: <Widget>[
                             _buildMobilePage(),
                             if (NekoWorkshopController.instance.peekerEnabled &&
+                                (SuxinThemeController.instance.accent.isNekoTheme ||
+                                    NekoWorkshopController
+                                        .instance.peekerOnAllThemes) &&
                                 !keyboardVisible)
                               NekoPeekerCompanion(
-                                themeId: SuxinThemeController.instance.accent.id,
+                                themeId:
+                                    SuxinThemeController.instance.accent.isNekoTheme
+                                    ? SuxinThemeController.instance.accent.id
+                                    : 'gemini',
                                 mix: NekoWorkshopController.instance.mixFor(
-                                  SuxinThemeController.instance.accent.id,
+                                  SuxinThemeController.instance.accent.isNekoTheme
+                                      ? SuxinThemeController.instance.accent.id
+                                      : 'gemini',
                                 ),
                                 width: 72,
                                 bottomOffset: 8,
@@ -4640,11 +4650,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           children: <Widget>[
                             content,
                             if (NekoWorkshopController.instance.peekerEnabled &&
+                                (SuxinThemeController.instance.accent.isNekoTheme ||
+                                    NekoWorkshopController
+                                        .instance.peekerOnAllThemes) &&
                                 !_showNowPlaying)
                               NekoPeekerCompanion(
-                                themeId: SuxinThemeController.instance.accent.id,
+                                themeId:
+                                    SuxinThemeController.instance.accent.isNekoTheme
+                                    ? SuxinThemeController.instance.accent.id
+                                    : 'gemini',
                                 mix: NekoWorkshopController.instance.mixFor(
-                                  SuxinThemeController.instance.accent.id,
+                                  SuxinThemeController.instance.accent.isNekoTheme
+                                      ? SuxinThemeController.instance.accent.id
+                                      : 'gemini',
                                 ),
                                 width: 94,
                                 bottomOffset: 12,

@@ -225,8 +225,8 @@ class PlayerServerConfig {
 /// 访问小柒音乐后端服务的跨平台客户端（支持官方双路主备容灾与只读对冲加速）。
 class MusicApi {
   /// 客户端版本标识（与 pubspec.yaml 保持同步）。
-  static const String appVersionName = '1.1.0';
-  static const int appVersionCode = 2;
+  static const String appVersionName = '1.2.0';
+  static const int appVersionCode = 3;
 
   /// 默认生产主节点服务地址（20M 主机）；自定义服务器版可通过 SQLite 动态覆盖。
   static const String defaultProductionBaseUrl = defaultPrimaryMusicBaseUrl;

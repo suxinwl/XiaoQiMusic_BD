@@ -1,7 +1,7 @@
 name: xiaoqi_music
 description: "小柒音乐·本地版（iOS / Android / macOS / Windows）——内置零服务器 Go 音乐引擎、六平台号池与全原生后台配置中心。"
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.13.4

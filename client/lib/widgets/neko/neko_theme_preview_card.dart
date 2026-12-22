@@ -2,26 +2,34 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 
-/// 融合 Codex-Manager 微缩预览卡片 (`ThemePreviewSwatch`) 与 NekoGravity 角色标识的主题卡片。
+/// 融合 Codex-Manager 微缩预览卡片 (`ThemePreviewSwatch`)，支持全部 24 套主题预览。
 class NekoThemePreviewSwatch extends StatelessWidget {
   const NekoThemePreviewSwatch({
     super.key,
     required this.theme,
     this.width = 68,
     this.height = 40,
+    this.forceDark,
   });
 
   final SuxinAccentTheme theme;
   final double width;
   final double height;
+  final bool? forceDark;
 
   @override
   Widget build(BuildContext context) {
+    final bool previewDark = forceDark ??
+        (theme.preferredAppearance != null
+            ? theme.preferredAppearance == SuxinAppearance.dark
+            : AppColors.isDark);
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: CustomPaint(
         size: Size(width, height),
-        painter: _ThemeMiniSwatchPainter(palette: theme.nativePalette),
+        painter: _ThemeMiniSwatchPainter(
+          palette: theme.paletteFor(isDark: previewDark),
+        ),
       ),
     );
   }

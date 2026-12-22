@@ -84,16 +84,24 @@ func TestStoreAccountsPlaylistsMembersAndLogs(t *testing.T) {
 		t.Fatalf("save settings: %v", err)
 	}
 	cfg2, _ := st.GetSettings(ctx)
-	if cfg2.DefaultTheme != "gemini" || !cfg2.PublicAPIRequireAuth || cfg2.PlaybackPriorityPolicy != "zero_js_first" {
-		t.Fatalf("legacy violet should migrate to gemini and persist: %+v", cfg2)
+	if cfg2.DefaultTheme != "violet" || !cfg2.PublicAPIRequireAuth || cfg2.PlaybackPriorityPolicy != "zero_js_first" {
+		t.Fatalf("classic violet theme should persist natively: %+v", cfg2)
 	}
-	cfg2.DefaultTheme = "cyber"
+	cfg2.DefaultTheme = "graphite"
 	if err := st.SaveSettings(ctx, cfg2); err != nil {
-		t.Fatalf("save cyber theme: %v", err)
+		t.Fatalf("save graphite theme: %v", err)
 	}
 	cfg3, _ := st.GetSettings(ctx)
-	if cfg3.DefaultTheme != "cyber" {
-		t.Fatalf("expected cyber theme to persist, got %+v", cfg3)
+	if cfg3.DefaultTheme != "graphite" {
+		t.Fatalf("expected Codex-Manager graphite theme to persist, got %+v", cfg3)
+	}
+	cfg3.DefaultTheme = "cyber"
+	if err := st.SaveSettings(ctx, cfg3); err != nil {
+		t.Fatalf("save cyber theme: %v", err)
+	}
+	cfg4, _ := st.GetSettings(ctx)
+	if cfg4.DefaultTheme != "cyber" {
+		t.Fatalf("expected NekoGravity cyber theme to persist, got %+v", cfg4)
 	}
 
 	// 2. Pool account encryption, VIP selection & accessKey verification.

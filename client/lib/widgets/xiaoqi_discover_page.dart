@@ -628,8 +628,6 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
   Widget _buildHeroBanner() {
     final workshop = NekoWorkshopController.instance;
     final themeCtrl = SuxinThemeController.instance;
-    final mix = workshop.mixFor(themeCtrl.accent.id);
-    final homeSpec = nekoSpecById(mix.homeCat);
     final isLight = !AppColors.isDark;
     final heroTitleColor = AppColors.textPrimary;
     final heroSubColor = AppColors.textSecondary;
@@ -640,10 +638,14 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
     final vinylBtnFg = AppColors.textPrimary;
 
     return AnimatedBuilder(
-      animation: workshop,
+      animation: Listenable.merge(<Listenable>[workshop, themeCtrl]),
       builder: (context, _) {
-        final liveMix = workshop.mixFor(themeCtrl.accent.id);
+        final activeTheme = themeCtrl.accent;
+        final isNeko = activeTheme.isNekoTheme;
+        final liveMix = workshop.mixFor(activeTheme.id);
         final liveSpec = nekoSpecById(liveMix.homeCat);
+        final showNekoLayer =
+            isNeko && (workshop.wallpaperEnabled || workshop.particlesEnabled);
         return Container(
           key: const ValueKey<String>('discover-hero-banner'),
           clipBehavior: Clip.antiAlias,
@@ -655,13 +657,21 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
               colors: isLight
                   ? <Color>[
                       AppColors.surface,
-                      Color.lerp(AppColors.surface, AppColors.sidebar, 0.72)!,
+                      Color.lerp(
+                        AppColors.surface,
+                        AppColors.isMonochrome
+                            ? AppColors.surfaceRaised
+                            : AppColors.sidebar,
+                        0.72,
+                      )!,
                     ]
                   : <Color>[
                       AppColors.surface,
                       Color.lerp(
                         AppColors.background,
-                        AppColors.accentSecondary,
+                        AppColors.isMonochrome
+                            ? AppColors.surfaceHigh
+                            : AppColors.accentSecondary,
                         0.16,
                       )!,
                       AppColors.sidebar,
@@ -670,7 +680,7 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
             border: Border.all(color: AppColors.cardBorderStrong),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: isLight
+                color: isLight || AppColors.isMonochrome
                     ? AppColors.shadowSoft
                     : AppColors.accent.withValues(alpha: 0.16),
                 blurRadius: isLight ? 18 : 24,
@@ -680,7 +690,7 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
           ),
           child: Stack(
             children: <Widget>[
-              if (workshop.wallpaperEnabled || workshop.particlesEnabled)
+              if (showNekoLayer)
                 Positioned.fill(
                   child: NekoDynamicWallpaper(
                     spec: liveSpec,
@@ -690,31 +700,32 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
                     alignment: Alignment.centerRight,
                   ),
                 ),
-              // Contrast-calibrated readability scrim preserving artwork on right side
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: <Color>[
-                          AppColors.surface.withValues(
-                            alpha: isLight ? 0.84 : 0.86,
-                          ),
-                          AppColors.surface.withValues(
-                            alpha: isLight ? 0.42 : 0.52,
-                          ),
-                          AppColors.surface.withValues(
-                            alpha: isLight ? 0.04 : 0.12,
-                          ),
-                        ],
-                        stops: const <double>[0.0, 0.56, 1.0],
+              if (showNekoLayer)
+                // Contrast-calibrated readability scrim preserving artwork on right side
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: <Color>[
+                            AppColors.surface.withValues(
+                              alpha: isLight ? 0.84 : 0.86,
+                            ),
+                            AppColors.surface.withValues(
+                              alpha: isLight ? 0.42 : 0.52,
+                            ),
+                            AppColors.surface.withValues(
+                              alpha: isLight ? 0.04 : 0.12,
+                            ),
+                          ],
+                          stops: const <double>[0.0, 0.56, 1.0],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
               Padding(
                 padding: const EdgeInsets.all(18),
                 child: Row(
@@ -744,7 +755,9 @@ class _XiaoQiDiscoverPageState extends State<XiaoQiDiscoverPage>
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
-                                    '${homeSpec.catName} · 每日无损灵感推荐',
+                                    isNeko
+                                        ? '${liveSpec.catName} · 每日无损灵感推荐'
+                                        : '${activeTheme.label} · 每日无损灵感推荐',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(

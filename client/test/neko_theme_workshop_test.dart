@@ -17,6 +17,7 @@ void main() {
     w.setWallpaperEnabled(true);
     w.setParticlesEnabled(true);
     w.setPeekerEnabled(true);
+    w.setPeekerOnAllThemes(false);
     w.setPanelPreset(CodexPanelPreset.modern);
     SuxinThemeController.instance.applySaved(
       themeId: 'gemini',
@@ -102,7 +103,11 @@ void main() {
                 onThemeSelected: (t) {
                   lastSelected = t;
                   SuxinThemeController.instance.setAccent(t);
-                  SuxinThemeController.instance.setAppearance(t.preferredAppearance);
+                  if (t.preferredAppearance != null) {
+                    SuxinThemeController.instance.setAppearance(
+                      t.preferredAppearance!,
+                    );
+                  }
                 },
               ),
             ),
@@ -137,5 +142,22 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('workshop-all-blindbox')));
     await tester.pumpAndSettle();
     expect(find.text('全员盲盒 · 8只'), findsOneWidget);
+
+    // Switch to Codex-Manager collection -> pick 石墨黑金
+    await tester.tap(find.byKey(const ValueKey<String>('workshop-collection-codex')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('workshop-theme-graphite')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('workshop-theme-graphite')));
+    await tester.pumpAndSettle();
+    expect(lastSelected, SuxinAccentTheme.graphite);
+    expect(find.byKey(const ValueKey<String>('workshop-peeker-all-themes')), findsOneWidget);
+
+    // Switch to XiaoQi Classic collection -> pick 小柒极光
+    await tester.tap(find.byKey(const ValueKey<String>('workshop-collection-classic')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('workshop-theme-aurora')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('workshop-theme-aurora')));
+    await tester.pumpAndSettle();
+    expect(lastSelected, SuxinAccentTheme.aurora);
   });
 }

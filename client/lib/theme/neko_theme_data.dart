@@ -673,6 +673,7 @@ class NekoWorkshopController extends ChangeNotifier {
   bool _wallpaperEnabled = true;
   bool _particlesEnabled = true;
   bool _peekerEnabled = true;
+  bool _peekerOnAllThemes = false;
   CodexPanelPreset _panelPreset = CodexPanelPreset.modern;
 
   /// 纯白主题保护锁：每次应用启动默认锁定（不持久化），需在工坊点击「临时解锁」才允许当前会话修改。
@@ -688,6 +689,7 @@ class NekoWorkshopController extends ChangeNotifier {
   bool get wallpaperEnabled => _wallpaperEnabled;
   bool get particlesEnabled => _particlesEnabled;
   bool get peekerEnabled => _peekerEnabled;
+  bool get peekerOnAllThemes => _peekerOnAllThemes;
   CodexPanelPreset get panelPreset => _panelPreset;
   bool get whiteSessionUnlocked => _whiteSessionUnlocked;
 
@@ -739,6 +741,12 @@ class NekoWorkshopController extends ChangeNotifier {
   void setPeekerEnabled(bool value) {
     if (_peekerEnabled == value) return;
     _peekerEnabled = value;
+    _saveAndNotify();
+  }
+
+  void setPeekerOnAllThemes(bool value) {
+    if (_peekerOnAllThemes == value) return;
+    _peekerOnAllThemes = value;
     _saveAndNotify();
   }
 
@@ -821,6 +829,7 @@ class NekoWorkshopController extends ChangeNotifier {
       _wallpaperEnabled = decoded['wallpaperEnabled'] != false;
       _particlesEnabled = decoded['particlesEnabled'] != false;
       _peekerEnabled = decoded['peekerEnabled'] != false;
+      _peekerOnAllThemes = decoded['peekerOnAllThemes'] == true;
       _panelPreset = CodexPanelPreset.fromId(decoded['panelPreset']?.toString());
       final mixesRaw = decoded['mixes'];
       if (mixesRaw is Map) {
@@ -847,6 +856,7 @@ class NekoWorkshopController extends ChangeNotifier {
       'wallpaperEnabled': _wallpaperEnabled,
       'particlesEnabled': _particlesEnabled,
       'peekerEnabled': _peekerEnabled,
+      'peekerOnAllThemes': _peekerOnAllThemes,
       'panelPreset': _panelPreset.id,
       'mixes': <String, dynamic>{
         for (final entry in _mixes.entries) entry.key: entry.value.toJson(),

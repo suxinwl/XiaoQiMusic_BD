@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import 'neko_theme_preview_card.dart';
 
-/// 打开内置 NekoGravity 猫娘工坊（桌面/平板使用紧凑一屏双栏弹窗，手机端使用自适应底部弹层）。
+/// 打开内置 NekoGravity 猫娘工坊与 24 套全系列主题中心（桌面/平板使用紧凑一屏双栏弹窗，手机端使用自适应底部弹层）。
 Future<void> showNekoWorkshopModal(
   BuildContext context, {
   required ValueChanged<SuxinAccentTheme> onThemeSelected,
@@ -16,7 +16,7 @@ Future<void> showNekoWorkshopModal(
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 860, maxHeight: 620),
+          constraints: const BoxConstraints(maxWidth: 880, maxHeight: 640),
           child: NekoWorkshopPanel(
             onThemeSelected: onThemeSelected,
             onClose: () => Navigator.of(ctx).pop(),
@@ -40,7 +40,7 @@ Future<void> showNekoWorkshopModal(
   );
 }
 
-/// 内置 NekoGravity 猫娘工坊（一屏紧凑排版 · 纯线性图标零 Emoji · 4×2 八宫格盲盒 · 纯白默认保护锁）。
+/// 内置 NekoGravity 猫娘工坊 & 24 套全系列主题中心（猫娘 8 · Codex-Manager 8 · 小柒经典 8）。
 class NekoWorkshopPanel extends StatefulWidget {
   const NekoWorkshopPanel({
     super.key,
@@ -59,15 +59,31 @@ class NekoWorkshopPanel extends StatefulWidget {
 
 class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
   late SuxinAccentTheme _focusedTheme;
+  late ThemeCollection _selectedCollection;
 
   @override
   void initState() {
     super.initState();
     _focusedTheme = SuxinThemeController.instance.accent;
+    _selectedCollection = _focusedTheme.collection;
+  }
+
+  void _selectCollection(ThemeCollection collection) {
+    if (_selectedCollection == collection) return;
+    final items = SuxinAccentTheme.byCollection(collection);
+    setState(() {
+      _selectedCollection = collection;
+      if (_focusedTheme.collection != collection && items.isNotEmpty) {
+        _focusedTheme = items.first;
+      }
+    });
   }
 
   void _selectTheme(SuxinAccentTheme theme) {
-    setState(() => _focusedTheme = theme);
+    setState(() {
+      _focusedTheme = theme;
+      _selectedCollection = theme.collection;
+    });
     widget.onThemeSelected(theme);
   }
 
@@ -88,7 +104,7 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: <Widget>[
-              _buildHeader(workshop),
+              _buildHeader(),
               Divider(height: 1, color: AppColors.border),
               Expanded(
                 child: widget.compact
@@ -104,7 +120,7 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
     );
   }
 
-  Widget _buildHeader(NekoWorkshopController workshop) {
+  Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 12, 12, 12),
       color: AppColors.sidebar,
@@ -137,7 +153,7 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
                   ),
                 ),
                 Text(
-                  '8 套深浅主题 · 4×2 离线盲盒混搭 · 191s 陪伴剧本 · 零外链纯离线',
+                  '24 套深浅主题（猫娘 8 · Codex 8 · 经典 8）· 4×2 盲盒混搭 · 零外链纯离线',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -163,35 +179,100 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
     );
   }
 
+  Widget _buildCollectionSwitcher() {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: <Widget>[
+          for (final col in ThemeCollection.values)
+            Expanded(
+              child: GestureDetector(
+                key: ValueKey<String>('workshop-collection-${col.id}'),
+                onTap: () => _selectCollection(col),
+                child: AnimatedContainer(
+                  duration: AppDurations.fast,
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: _selectedCollection == col
+                        ? AppColors.accentSoft
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(
+                      color: _selectedCollection == col
+                          ? AppColors.accentBorder
+                          : Colors.transparent,
+                    ),
+                  ),
+                  child: Text(
+                    col.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _selectedCollection == col
+                          ? AppColors.accentStrong
+                          : AppColors.textSecondary,
+                      fontSize: 11,
+                      fontWeight: _selectedCollection == col
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDesktopBody(
     SuxinThemeController themeCtrl,
     NekoWorkshopController workshop,
     NekoThemeMixConfig mix,
     bool isLocked,
   ) {
+    final collectionThemes = SuxinAccentTheme.byCollection(_selectedCollection);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Left: 8-theme list with miniature preview swatch + right-aligned single/blindbox/locked badge
+        // Left: 3-collection tabs + 8-theme list
         SizedBox(
-          width: 318,
+          width: 322,
           child: Container(
             color: AppColors.sidebar.withValues(alpha: 0.65),
-            child: ListView(
-              padding: const EdgeInsets.all(10),
+            child: Column(
               children: <Widget>[
-                for (final t in SuxinAccentTheme.values)
-                  _buildThemeRow(t, themeCtrl, workshop),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+                  child: _buildCollectionSwitcher(),
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(10, 2, 10, 10),
+                    children: <Widget>[
+                      for (final t in collectionThemes)
+                        _buildThemeRow(t, themeCtrl, workshop),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
         ),
         VerticalDivider(width: 1, color: AppColors.border),
-        // Right: 4x2 catgirl grid + lock guard + stay slider + home wallpaper picker
+        // Right: Neko 4x2 mixer OR Codex/Classic live detail panel
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(14),
-            child: _buildMixerPane(workshop, mix, isLocked),
+            child: _focusedTheme.isNekoTheme
+                ? _buildMixerPane(workshop, mix, isLocked)
+                : _buildStandardThemePane(themeCtrl, workshop),
           ),
         ),
       ],
@@ -204,15 +285,21 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
     NekoThemeMixConfig mix,
     bool isLocked,
   ) {
+    final collectionThemes = SuxinAccentTheme.byCollection(_selectedCollection);
     return ListView(
       padding: const EdgeInsets.all(12),
       children: <Widget>[
-        for (final t in SuxinAccentTheme.values)
+        _buildCollectionSwitcher(),
+        const SizedBox(height: 8),
+        for (final t in collectionThemes)
           _buildThemeRow(t, themeCtrl, workshop),
         const SizedBox(height: 10),
         Divider(height: 1, color: AppColors.border),
         const SizedBox(height: 12),
-        _buildMixerPane(workshop, mix, isLocked),
+        if (_focusedTheme.isNekoTheme)
+          _buildMixerPane(workshop, mix, isLocked)
+        else
+          _buildStandardThemePane(themeCtrl, workshop),
       ],
     );
   }
@@ -224,16 +311,40 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
   ) {
     final selected = _focusedTheme == theme;
     final active = themeCtrl.accent == theme;
-    final mix = workshop.mixFor(theme.id);
-    final locked = workshop.isThemeLocked(theme.id);
-    final badgeText = mix.statusBadgeText(theme.id, isLocked: locked);
-    final IconData badgeIcon = locked
-        ? Icons.lock_outline_rounded
-        : (mix.isAllBlindBox
-              ? Icons.auto_awesome_outlined
-              : (mix.isBlindBox
-                    ? Icons.shuffle_rounded
-                    : Icons.person_outline_rounded));
+
+    late final String badgeText;
+    late final IconData badgeIcon;
+    bool highlightAccent = false;
+    bool highlightWarn = false;
+
+    if (theme.isNekoTheme) {
+      final mix = workshop.mixFor(theme.id);
+      final locked = workshop.isThemeLocked(theme.id);
+      badgeText = mix.statusBadgeText(theme.id, isLocked: locked);
+      badgeIcon = locked
+          ? Icons.lock_outline_rounded
+          : (mix.isAllBlindBox
+                ? Icons.auto_awesome_outlined
+                : (mix.isBlindBox
+                      ? Icons.shuffle_rounded
+                      : Icons.person_outline_rounded));
+      highlightWarn = locked;
+      highlightAccent = !locked && mix.isBlindBox;
+    } else if (theme.isCodexTheme) {
+      badgeText = theme.isMonochrome
+          ? '控制台 · 纯色'
+          : (theme.isLightNative ? '控制台 · 浅' : '控制台 · 深');
+      badgeIcon = Icons.terminal_rounded;
+      highlightAccent = active;
+    } else {
+      badgeText = theme.isMonochrome ? '经典 · 纯色' : '双轴 · 极光';
+      badgeIcon = Icons.palette_outlined;
+      highlightAccent = active;
+    }
+
+    final modeTag = theme.preferredAppearance == null
+        ? '双轴'
+        : (theme.isLightNative ? '浅' : '深');
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 5),
@@ -258,34 +369,29 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
                 NekoThemePreviewSwatch(theme: theme, width: 46, height: 28),
                 const SizedBox(width: 9),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Flexible(
-                            child: Text(
-                              theme.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 12.5,
-                                fontWeight: active
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
-                              ),
-                            ),
+                      Flexible(
+                        child: Text(
+                          theme.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 12.5,
+                            fontWeight: active
+                                ? FontWeight.w800
+                                : FontWeight.w600,
                           ),
-                          const SizedBox(width: 5),
-                          Text(
-                            theme.isLightNative ? '浅' : '深',
-                            style: TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        modeTag,
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),
@@ -297,16 +403,16 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: locked
+                    color: highlightWarn
                         ? AppColors.warningSurface
-                        : (mix.isBlindBox
+                        : (highlightAccent
                               ? AppColors.accentSoft
                               : AppColors.surfaceRaised),
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
-                      color: locked
+                      color: highlightWarn
                           ? AppColors.warningBorder
-                          : (mix.isBlindBox
+                          : (highlightAccent
                                 ? AppColors.accentBorder
                                 : AppColors.border),
                     ),
@@ -317,9 +423,9 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
                       Icon(
                         badgeIcon,
                         size: 11,
-                        color: locked
+                        color: highlightWarn
                             ? AppColors.warning
-                            : (mix.isBlindBox
+                            : (highlightAccent
                                   ? AppColors.accentStrong
                                   : AppColors.textSecondary),
                       ),
@@ -327,9 +433,9 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
                       Text(
                         badgeText,
                         style: TextStyle(
-                          color: locked
+                          color: highlightWarn
                               ? AppColors.warning
-                              : (mix.isBlindBox
+                              : (highlightAccent
                                     ? AppColors.accentStrong
                                     : AppColors.textSecondary),
                           fontSize: 10,
@@ -343,6 +449,232 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Codex-Manager 控制台主题 & 小柒原有经典主题右侧详情面板。
+  Widget _buildStandardThemePane(
+    SuxinThemeController themeCtrl,
+    NekoWorkshopController workshop,
+  ) {
+    final theme = _focusedTheme;
+    final bool previewDark = theme.preferredAppearance != null
+        ? theme.preferredAppearance == SuxinAppearance.dark
+        : themeCtrl.isDark;
+    final pal = theme.paletteFor(isDark: previewDark);
+    final isActive = themeCtrl.accent == theme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    '${theme.label} · ${theme.collection.label}',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    theme.tagline,
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+            if (!isActive)
+              FilledButton.icon(
+                key: const ValueKey<String>('workshop-apply-standard-theme'),
+                onPressed: () => _selectTheme(theme),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 34),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                ),
+                icon: const Icon(Icons.check_rounded, size: 15),
+                label: const Text('应用主题'),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppColors.accentBorder),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 14,
+                      color: AppColors.accentStrong,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '当前使用中',
+                      style: TextStyle(
+                        color: AppColors.accentStrong,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Center(
+                child: NekoThemePreviewSwatch(
+                  theme: theme,
+                  width: widget.compact ? 220 : 280,
+                  height: widget.compact ? 110 : 136,
+                  forceDark: previewDark,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  _paletteDotChip('背景', pal.background),
+                  _paletteDotChip('侧栏', pal.sidebar),
+                  _paletteDotChip('面板', pal.surface),
+                  _paletteDotChip('主色', pal.accent),
+                  _paletteDotChip('点缀', pal.accentSecondary),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          '明暗外观模式',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SegmentedButton<SuxinAppearance>(
+          segments: <ButtonSegment<SuxinAppearance>>[
+            for (final m in SuxinAppearance.values)
+              ButtonSegment<SuxinAppearance>(
+                value: m,
+                label: Text(m.label),
+              ),
+          ],
+          selected: <SuxinAppearance>{themeCtrl.appearance},
+          onSelectionChanged: (set) {
+            themeCtrl.setAppearance(set.first);
+          },
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: <Widget>[
+              Icon(
+                Icons.pets_outlined,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      '在 Codex / 经典主题中也显示右侧猫娘陪伴',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '默认关闭以保持纯正控制台 / 极光风格，开启后复用星光猫陪伴池',
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                key: const ValueKey<String>('workshop-peeker-all-themes'),
+                value: workshop.peekerOnAllThemes,
+                onChanged: workshop.setPeekerOnAllThemes,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _paletteDotChip(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 11,
+            height: 11,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.borderStrong, width: 0.8),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -607,8 +939,13 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
                     ),
                     const Spacer(),
                     Text(
-                      mix.isBlindBox ? '每 ${mix.staySeconds}s 随机切下一只' : '单只模式运行 191s 四幕剧本',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+                      mix.isBlindBox
+                          ? '每 ${mix.staySeconds}s 随机切下一只'
+                          : '单只模式运行 191s 四幕剧本',
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ],
                 ),
@@ -818,9 +1155,9 @@ class _NekoWorkshopPanelState extends State<NekoWorkshopPanel> {
             Text(
               label,
               style: TextStyle(
-                color: active ? AppColors.accentStrong : AppColors.textSecondary,
+                color: active ? AppColors.textPrimary : AppColors.textSecondary,
                 fontSize: 11,
-                fontWeight: FontWeight.w700,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
           ],

@@ -1757,7 +1757,7 @@ class MobileAccountPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // 4. Dual-Axis 6-Theme & 3-Appearance Picker (Aurora default + 5 classic)
+              // 4. 24-Theme (NekoGravity 8 + Codex-Manager 8 + Classic 8) & 3-Appearance Picker
               Container(
                 padding: const EdgeInsets.all(15),
                 decoration: appPanelDecoration(radius: AppRadii.tile),
@@ -1773,7 +1773,7 @@ class MobileAccountPage extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '八套主题风格与外观模式',
+                          '24 套主题与外观模式',
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 14,
@@ -1818,85 +1818,10 @@ class MobileAccountPage extends StatelessWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      alignment: WrapAlignment.spaceBetween,
-                      children: <Widget>[
-                        for (final preset in SuxinAccentTheme.values)
-                          GestureDetector(
-                            key: ValueKey<String>('theme-preset-${preset.id}'),
-                            onTap: () => onThemeSelected(preset),
-                            child: SizedBox(
-                              width: 46,
-                              child: Column(
-                                children: <Widget>[
-                                  AnimatedContainer(
-                                    duration: AppDurations.fast,
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: <Color>[
-                                          preset.swatchFill,
-                                          preset.swatchEnd,
-                                        ],
-                                      ),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: themeCtrl.accent == preset
-                                            ? AppColors.textPrimary
-                                            : (preset.isMonochrome
-                                                  ? AppColors.borderStrong
-                                                  : Colors.transparent),
-                                        width: themeCtrl.accent == preset
-                                            ? 2.5
-                                            : 1.2,
-                                      ),
-                                      boxShadow:
-                                          themeCtrl.accent == preset &&
-                                              !preset.isMonochrome
-                                          ? <BoxShadow>[
-                                              BoxShadow(
-                                                color: preset.c400.withValues(
-                                                  alpha: 0.50,
-                                                ),
-                                                blurRadius: 12,
-                                              ),
-                                            ]
-                                          : null,
-                                    ),
-                                    child: themeCtrl.accent == preset
-                                        ? Icon(
-                                            Icons.check_rounded,
-                                            size: 17,
-                                            color: preset.swatchCheckColor,
-                                          )
-                                        : null,
-                                  ),
-                                  const SizedBox(height: 5),
-                                  Text(
-                                    preset.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: themeCtrl.accent == preset
-                                          ? AppColors.textPrimary
-                                          : AppColors.textMuted,
-                                      fontSize: 10,
-                                      fontWeight: themeCtrl.accent == preset
-                                          ? FontWeight.w700
-                                          : FontWeight.w400,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                      ],
+                    const SizedBox(height: 12),
+                    _MobileThemeCollectionPicker(
+                      activeTheme: themeCtrl.accent,
+                      onThemeSelected: onThemeSelected,
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -3362,4 +3287,164 @@ String _firstCharacter(String value) {
 String _formatDuration(Duration duration) {
   final total = duration.inSeconds.clamp(0, 359999);
   return '${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')}';
+}
+
+/// 手机端「我的」页三分组（猫娘 8 / Codex 8 / 经典 8）24 套主题选择器。
+class _MobileThemeCollectionPicker extends StatefulWidget {
+  const _MobileThemeCollectionPicker({
+    required this.activeTheme,
+    required this.onThemeSelected,
+  });
+
+  final SuxinAccentTheme activeTheme;
+  final ValueChanged<SuxinAccentTheme> onThemeSelected;
+
+  @override
+  State<_MobileThemeCollectionPicker> createState() =>
+      _MobileThemeCollectionPickerState();
+}
+
+class _MobileThemeCollectionPickerState
+    extends State<_MobileThemeCollectionPicker> {
+  late ThemeCollection _selectedCollection = widget.activeTheme.collection;
+
+  @override
+  void didUpdateWidget(covariant _MobileThemeCollectionPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activeTheme != widget.activeTheme) {
+      _selectedCollection = widget.activeTheme.collection;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = SuxinAccentTheme.byCollection(_selectedCollection);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: <Widget>[
+              for (final col in ThemeCollection.values)
+                Expanded(
+                  child: GestureDetector(
+                    key: ValueKey<String>('mobile-theme-collection-${col.id}'),
+                    onTap: () => setState(() => _selectedCollection = col),
+                    child: AnimatedContainer(
+                      duration: AppDurations.fast,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: _selectedCollection == col
+                            ? AppColors.accentSoft
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(
+                          color: _selectedCollection == col
+                              ? AppColors.accentBorder
+                              : Colors.transparent,
+                        ),
+                      ),
+                      child: Text(
+                        col.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _selectedCollection == col
+                              ? AppColors.accentStrong
+                              : AppColors.textSecondary,
+                          fontSize: 11,
+                          fontWeight: _selectedCollection == col
+                              ? FontWeight.w800
+                              : FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          alignment: WrapAlignment.spaceBetween,
+          children: <Widget>[
+            for (final preset in items)
+              GestureDetector(
+                key: ValueKey<String>('theme-preset-${preset.id}'),
+                onTap: () => widget.onThemeSelected(preset),
+                child: SizedBox(
+                  width: 52,
+                  child: Column(
+                    children: <Widget>[
+                      AnimatedContainer(
+                        duration: AppDurations.fast,
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: <Color>[preset.swatchFill, preset.swatchEnd],
+                          ),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: widget.activeTheme == preset
+                                ? AppColors.textPrimary
+                                : (preset.isMonochrome
+                                      ? AppColors.borderStrong
+                                      : Colors.transparent),
+                            width: widget.activeTheme == preset ? 2.5 : 1.2,
+                          ),
+                          boxShadow:
+                              widget.activeTheme == preset &&
+                                  !preset.isMonochrome
+                              ? <BoxShadow>[
+                                  BoxShadow(
+                                    color: preset.c400.withValues(alpha: 0.50),
+                                    blurRadius: 12,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: widget.activeTheme == preset
+                            ? Icon(
+                                Icons.check_rounded,
+                                size: 17,
+                                color: preset.swatchCheckColor,
+                              )
+                            : null,
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        preset.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: widget.activeTheme == preset
+                              ? AppColors.textPrimary
+                              : AppColors.textMuted,
+                          fontSize: 10,
+                          fontWeight: widget.activeTheme == preset
+                              ? FontWeight.w700
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }

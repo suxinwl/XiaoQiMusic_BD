@@ -59,16 +59,22 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
   late bool _desktopLyricsVisible = widget.desktopLyricsVisible;
   late bool _lockScreenLyricsEnabled = widget.lockScreenLyricsEnabled;
   late bool _iosLiveActivityEnabled = widget.iosLiveActivityEnabled;
+  ThemeCollection _selectedCollection =
+      SuxinThemeController.instance.accent.collection;
 
   void _selectTheme(SuxinAccentTheme theme) {
     SuxinThemeController.instance.setAccent(theme);
     final preferred = theme.preferredAppearance;
-    SuxinThemeController.instance.setAppearance(preferred);
+    if (preferred != null) {
+      SuxinThemeController.instance.setAppearance(preferred);
+    }
     widget.store?.setThemePreference(
       themeId: theme.id,
-      appearanceId: preferred.id,
+      appearanceId: preferred?.id,
     );
-    setState(() {});
+    setState(() {
+      _selectedCollection = theme.collection;
+    });
   }
 
   void _selectAppearance(SuxinAppearance appearance) {
@@ -228,7 +234,7 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
                         const SizedBox(width: 9),
                         Expanded(
                           child: Text(
-                            '八套深浅主题与猫娘工坊',
+                            '24 套深浅主题与猫娘工坊',
                             style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 16,
@@ -269,12 +275,32 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        for (final col in ThemeCollection.values)
+                          ChoiceChip(
+                            key: ValueKey<String>(
+                              'settings-collection-${col.id}',
+                            ),
+                            label: Text('${col.label} (8)'),
+                            selected: _selectedCollection == col,
+                            selectedColor: AppColors.accentSoft,
+                            onSelected: (_) =>
+                                setState(() => _selectedCollection = col),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
                       children: <Widget>[
-                        for (final preset in SuxinAccentTheme.values)
+                        for (final preset in SuxinAccentTheme.byCollection(
+                          _selectedCollection,
+                        ))
                           Material(
                             color: Colors.transparent,
                             child: InkWell(
@@ -330,9 +356,12 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
                                           Text(
                                             preset.lockedByDefault
                                                 ? '浅色 · 保护锁'
-                                                : (preset.isLightNative
-                                                      ? '浅色'
-                                                      : '深色'),
+                                                : (preset.preferredAppearance ==
+                                                          null
+                                                      ? '深浅双轴'
+                                                      : (preset.isLightNative
+                                                            ? '浅色'
+                                                            : '深色')),
                                             style: TextStyle(
                                               color: AppColors.textMuted,
                                               fontSize: 10,
